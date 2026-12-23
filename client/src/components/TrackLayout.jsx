@@ -4,9 +4,10 @@ import { motion } from 'framer-motion';
 // Zeichnet das (stilisierte) Streckenlayout aus tracks.json — mit Glow, animiertem
 // Nachzeichnen und Start/Ziel-Marker. status==='placeholder' => klar als stilisiert
 // gekennzeichnet (kein massstabsgetreues Layout). Echte Layout-SVGs sind drop-in.
-export default function TrackLayout({ svg, status, viewBox = '0 0 100 100', className = '', animate = false }) {
+export default function TrackLayout({ svg, status, viewBox = '0 0 100 100', className = '', animate = false, pathRef: outerRef, dotRef }) {
   const id = useId().replace(/[:]/g, '');
-  const pathRef = useRef(null);
+  const ownRef = useRef(null);
+  const pathRef = outerRef ?? ownRef;
   const [start, setStart] = useState(null);
 
   useEffect(() => {
@@ -16,7 +17,7 @@ export default function TrackLayout({ svg, status, viewBox = '0 0 100 100', clas
         setStart({ x: p.x, y: p.y });
       } catch { /* ignore */ }
     }
-  }, [svg]);
+  }, [svg, pathRef]);
 
   if (!svg) {
     return <div className={`flex items-center justify-center text-muted text-xs ${className}`}>Layout folgt</div>;
@@ -58,6 +59,13 @@ export default function TrackLayout({ svg, status, viewBox = '0 0 100 100', clas
       {/* Start/Ziel-Marker */}
       {start && (
         <circle cx={start.x} cy={start.y} r="2.8" fill="#fff" stroke="var(--car-accent)" strokeWidth="1.6" />
+      )}
+      {/* Fahrender Lichtpunkt; Position und Bremsen setzt CarStage direkt am Element. */}
+      {dotRef && (
+        <g ref={dotRef} className="lap-dot" style={{ opacity: 0 }}>
+          <circle r="5.5" className="lap-dot-glow" />
+          <circle r="2.3" fill="#fff" />
+        </g>
       )}
       {status === 'placeholder' && (
         <text x="50" y="98.5" textAnchor="middle" fontSize="4.3" fill="var(--muted)" opacity="0.7">stilisiert</text>

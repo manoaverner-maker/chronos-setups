@@ -51,6 +51,10 @@ body {
 .display { font-family: 'Rajdhani', sans-serif; letter-spacing: 0.02em; }
 .mono { font-family: 'JetBrains Mono', monospace; }
 
+/* Lichtpunkt der Rundenfahrt: Autofarbe, beim Bremsen rot */
+.lap-dot-glow { fill: var(--car-accent); opacity: 0.55; transition: fill 0.12s; }
+.lap-dot[data-brake='1'] .lap-dot-glow { fill: #ff2b2b; opacity: 0.85; }
+
 /* dezente Rasterlinien im Hintergrund */
 .grid-lines {
   background-image:

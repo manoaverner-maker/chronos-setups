@@ -1,9 +1,14 @@
+import { useRef } from 'react';
+import CarStage from './CarStage.jsx';
 import TrackLayout from './TrackLayout.jsx';
 import { assetUrl } from '../lib/assetUrl.js';
 
 // Feature 3: Streckenansicht mit Layout-SVG, Kurvennamen, Sektoren.
 // Wenn ein Streckenfoto vorliegt, dient es als stimmungsvoller Hero-Hintergrund.
-export default function TrackHero({ track, children }) {
+// Oben faehrt das gewaehlte Auto (3D), der Lichtpunkt im Layout zeigt, wo es gerade ist.
+export default function TrackHero({ track, car, children }) {
+  const pathRef = useRef(null);
+  const dotRef = useRef(null);
   if (!track) return null;
   const shadow = track.photo ? { textShadow: '0 1px 8px rgba(0,0,0,0.7)' } : undefined;
 
@@ -22,9 +27,18 @@ export default function TrackHero({ track, children }) {
         </div>
       )}
 
+      {car && (
+        <CarStage
+          key={`${car.id}-${track.id}`}
+          carId={car.id} color={car.accentColor} lengthKm={track.lengthKm}
+          pathRef={pathRef} dotRef={dotRef}
+          className="relative h-44 sm:h-64 lg:h-72"
+        />
+      )}
+
       <div className="relative p-5 sm:p-6 flex flex-col sm:flex-row gap-6">
         <div className="w-40 h-40 shrink-0 mx-auto sm:mx-0">
-          <TrackLayout svg={track.layout?.svg} status={track.layout?.status} viewBox={track.layout?.viewBox} className="w-full h-full" animate />
+          <TrackLayout svg={track.layout?.svg} status={track.layout?.status} viewBox={track.layout?.viewBox} className="w-full h-full" animate pathRef={pathRef} dotRef={dotRef} />
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-xs uppercase tracking-[0.25em] text-car">
@@ -49,7 +63,7 @@ export default function TrackHero({ track, children }) {
 
       {/* Fussleiste des Kopfbereichs: welches Setup wird gerade gezeigt. */}
       {children && (
-        <div className="relative border-t border-line/70 bg-black/25 px-5 sm:px-6 py-3">{children}</div>
+        <div className="relative border-t border-line bg-black/25 px-5 sm:px-6 py-3">{children}</div>
       )}
     </div>
   );
