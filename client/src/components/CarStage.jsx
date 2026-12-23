@@ -50,9 +50,10 @@ export default function CarStage({ carId, color, lengthKm, pathRef, dotRef, clas
 
     // three.js wird erst hier geladen, der Rest der Seite wartet nicht darauf.
     import('../three/carStage.js')
-      .then(({ createStage }) => {
-        if (dead) return;
-        stage = createStage(canvas, { carId, color, still });
+      .then(({ createStage }) => (dead ? null : createStage(canvas, { carId, color, still })))
+      .then((created) => {
+        if (dead) { created?.dispose(); return; }
+        stage = created;
         t = 0; last = 0;
         stage.frame(0, 0, { v: 0, a: 0 });
         setState('ready');

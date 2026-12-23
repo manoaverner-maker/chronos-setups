@@ -1,12 +1,26 @@
 // Buehne fuer das 3D-Auto: Studiolicht, spiegelnder Boden, Kamerafahrt und Fahrzustand.
 import * as THREE from 'three';
+import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { createCar } from './gt3Car.js';
+
+// Werkstatt-Umgebung "Autoshop 01" von Oliksiy Yakovlyev, Poly Haven, CC0 — verkleinert, Boden abgedunkelt.
+const ENV_URL = new URL('./autoshop.hdr', import.meta.url).href;
 
 const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
 const INTRO = { light: 0.35, turn: 0.95, turnEnd: 3.3 };
 
-// Lichtbaender statt HDR-Datei: spart Download und gibt lange Reflexe auf dem Lack.
+async function loadEnv(renderer) {
+  const hdr = await new RGBELoader().loadAsync(ENV_URL).catch(() => null);
+  if (!hdr) return studioEnv(renderer);
+  hdr.mapping = THREE.EquirectangularReflectionMapping;
+  const pm = new THREE.PMREMGenerator(renderer);
+  const t = pm.fromEquirectangular(hdr).texture;
+  pm.dispose(); hdr.dispose();
+  return t;
+}
+
+// Ersatz ohne Netz: Lichtbaender.
 function studioEnv(renderer) {
   const s = new THREE.Scene();
   s.background = new THREE.Color(0x06070a);
@@ -32,14 +46,15 @@ function glowTexture() {
   return new THREE.CanvasTexture(c);
 }
 
-export function createStage(canvas, { carId, color, still = false }) {
+export async function createStage(canvas, { carId, color, still = false }) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1;
   const scene = new THREE.Scene();
-  scene.environment = studioEnv(renderer);
+  scene.environment = await loadEnv(renderer);
+  scene.environmentIntensity = 0.62;
   const cam = new THREE.PerspectiveCamera(15, 2, 0.1, 80);
-  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(3, 6, 6); scene.add(key);
+  const key = new THREE.DirectionalLight(0xffffff, 0.9); key.position.set(3, 6, 6); scene.add(key);
 
   const car = createCar(carId, color);
   const rig = new THREE.Group(); // dreht Auto + Fahrbahnstreifen gemeinsam
@@ -71,7 +86,7 @@ export function createStage(canvas, { carId, color, still = false }) {
   const glowT = glowTexture(), glows = [];
   for (const s of [-1, 1]) {
     const g = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 }));
-    g.position.set(s * car.lampPos[0], car.lampPos[1], car.lampPos[2] + 0.12); car.chassis.add(g); glows.push(g);
+    g.position.set(s * car.lampPos[0], car.lampPos[1], car.lampPos[2] + 0.06); car.chassis.add(g); glows.push(g);
   }
 
   let w = 0, h = 0, pitch = 0, brake = 0;
