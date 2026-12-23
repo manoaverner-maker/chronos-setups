@@ -5,7 +5,6 @@ import { assetUrl } from '../lib/assetUrl.js';
 // Wenn ein Streckenfoto vorliegt, dient es als stimmungsvoller Hero-Hintergrund.
 export default function TrackHero({ track, children }) {
   if (!track) return null;
-  const showRound = track.calendarRound && track.calendarRound < 90;
   const shadow = track.photo ? { textShadow: '0 1px 8px rgba(0,0,0,0.7)' } : undefined;
 
   return (
@@ -29,7 +28,7 @@ export default function TrackHero({ track, children }) {
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-xs uppercase tracking-[0.25em] text-car">
-            {showRound ? `Runde ${track.calendarRound} · ` : ''}{track.country}
+            {track.country}
           </p>
           <h1 className="display text-3xl sm:text-4xl font-bold mt-1" style={shadow}>{track.displayName}</h1>
           <p className="text-muted text-sm mt-1" style={shadow}>{track.fullName}</p>

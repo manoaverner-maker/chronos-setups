@@ -29,6 +29,7 @@ const ONLY = args.filter((a) => !a.startsWith('--'));
 
 // bbox: Sued, West, Nord, Ost. rel: OSM-Relation(en) der in ACC gefahrenen Variante.
 // start: Start/Ziel [lat, lon]. cw: Fahrtrichtung im Uhrzeigersinn?
+// ohne: OSM-Wege, die nicht zur Strecke gehoeren (z. B. Zufahrten).
 // km: Laenge der in OSM kartierten Variante, falls sie von lengthKm abweicht.
 const TRACKS = JSON.parse(fs.readFileSync(path.join(__dirname, 'track_layout_sources.json'), 'utf8')).tracks;
 
@@ -73,8 +74,8 @@ async function load(id, spec) {
   const byKey = new Map(el.map((x) => [x.type + x.id, x]));
   const pit = new Set([...byKey.values()].filter((x) => x.type === 'relation')
     .flatMap((r) => r.members.filter((m) => /pit/i.test(m.role)).map((m) => m.ref)));
-  const ways = [...byKey.values()].filter((x) => x.type === 'way' && x.nodes.length > 1 && !pit.has(x.id)
-    && x.tags?.area !== 'yes' && !/pit|paddock|kart|box/i.test(`${x.tags?.name ?? ''} ${x.tags?.raceway ?? ''} ${x.tags?.service ?? ''}`)
+  const ways = [...byKey.values()].filter((x) => x.type === 'way' && x.nodes.length > 1 && !pit.has(x.id) && !(spec.ohne ?? []).includes(x.id)
+    && x.tags?.area !== 'yes' && !/pit.?lane|boxengasse|karting|rallycross/i.test(`${x.tags?.name ?? ''} ${x.tags?.raceway ?? ''} ${x.tags?.service ?? ''}`)
     && (spec.rel || x.tags?.highway === 'raceway'));
   const nodes = {};
   for (const wy of ways) for (const k of wy.nodes) { const q = byKey.get('node' + k); if (q) nodes[k] = [q.lat, q.lon]; }
