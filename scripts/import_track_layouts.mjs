@@ -30,6 +30,7 @@ const ONLY = args.filter((a) => !a.startsWith('--'));
 // bbox: Sued, West, Nord, Ost. rel: OSM-Relation(en) der in ACC gefahrenen Variante.
 // start: Start/Ziel [lat, lon]. cw: Fahrtrichtung im Uhrzeigersinn?
 // ohne: OSM-Wege, die nicht zur Strecke gehoeren (z. B. Zufahrten).
+// wege: einzelne OSM-Wege zusaetzlich zur Relation (Barcelona: La Caixa vor dem Umbau 2021).
 // km: Laenge der in OSM kartierten Variante, falls sie von lengthKm abweicht.
 const TRACKS = JSON.parse(fs.readFileSync(path.join(__dirname, 'track_layout_sources.json'), 'utf8')).tracks;
 
@@ -68,6 +69,7 @@ async function load(id, spec) {
   if (spec.rel) {
     el = [];
     for (const r of spec.rel) el.push(...(await getJson(`${API}/relation/${r}/full.json`)).elements);
+    for (const w of spec.wege ?? []) el.push(...(await getJson(`${API}/way/${w}/full.json`)).elements);
   } else {
     el = await fetchBox(spec.bbox);
   }
