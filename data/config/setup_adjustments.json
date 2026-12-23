@@ -1,5 +1,5 @@
 {
-  "_comment": "Regeln fuer den Safe/Aggressiv-Slider. Slider-Wert s laeuft von -3 (Sicher/stabil) ueber 0 (Baseline) bis +3 (Aggressiv/drehfreudig). Jede Regel veraendert genau einen physikalisch begruendeten Parameter relativ zur Baseline: neuer_wert = baseline + s * perStep, anschliessend auf [min,max] geklemmt. Nur physikalisch herleitbare Anpassungen - keine erfundenen Magie-Werte.",
+  "_comment": "Regeln fuer den Sicher/Aggressiv-Regler (-3 .. +3, 0 = Baseline). steps = Klicks bei Stufe 1, 2, 3 (Sicher: Vorzeichen umgekehrt), click = Groesse eines Spiel-Klicks (carClicks: Abweichung je Auto). neuer_wert = baseline + klicks * click, begrenzt auf den Bereich des Autos. Die Groessen sind an 74 Setup-Paaren von Fri3d0lf abgelesen (Quali bzw. Quali 2 gegen Rennen stabil, 5 Autos): der agilere Satz hat hinten +0.4 bis +1.0 Klick Stabilisator und +0.7 bis +2.0 mm Bodenfreiheit, vorne -0.2 bis -0.5 Klick und -0.4 bis -0.7 mm, der ruhigere Satz umgekehrt plus Bremsbalance nach vorn und teils mehr Fluegel. Die Differential-Vorspannung aendert er fast nie, sie bleibt deshalb unberuehrt.",
   "sliderRange": [
     -3,
     3
@@ -15,62 +15,103 @@
   },
   "rules": [
     {
-      "key": "rearWing",
-      "label": "Heckflügel",
-      "path": "advancedSetup.aeroBalance.rearWing",
-      "perStep": -1,
+      "key": "arbRear",
+      "label": "Stabilisator hinten",
+      "path": "advancedSetup.mechanicalBalance.arbRear",
+      "steps": [
+        1,
+        1,
+        2
+      ],
+      "click": 1,
       "min": 0,
-      "max": 12,
+      "max": 8,
       "unit": "",
       "decimals": 0,
-      "reasoning": "Weniger Heckfluegel = weniger Anpressdruck hinten = mehr Rotation/Uebersteuern, aber weniger Stabilitaet bei hohem Tempo. Aggressiv senkt den Fluegel, Sicher erhoeht ihn."
+      "reasoning": "Steiferer Stabilisator hinten = mehr Rotation, weniger Heckstabilitaet. Der wichtigste Hebel in den Vergleichs-Setups."
     },
     {
       "key": "arbFront",
       "label": "Stabilisator vorne",
       "path": "advancedSetup.mechanicalBalance.arbFront",
-      "perStep": -1,
+      "steps": [
+        0,
+        -1,
+        -1
+      ],
+      "click": 1,
       "min": 0,
       "max": 8,
       "unit": "",
       "decimals": 0,
-      "reasoning": "Steiferer vorderer Stabilisator erzeugt mehr Untersteuern (stabiler). Aggressiv weicht die Front auf (mehr Frontgrip/Einlenken), Sicher versteift sie."
+      "reasoning": "Weicherer Stabilisator vorne = mehr Grip an der Vorderachse und besseres Einlenken, steifer = mehr Untersteuern."
     },
     {
-      "key": "arbRear",
-      "label": "Stabilisator hinten",
-      "path": "advancedSetup.mechanicalBalance.arbRear",
-      "perStep": 1,
-      "min": 0,
-      "max": 8,
-      "unit": "",
+      "key": "rideHeightRear",
+      "label": "Bodenfreiheit hinten",
+      "path": "advancedSetup.aeroBalance.rideHeightRear",
+      "steps": [
+        1,
+        1,
+        2
+      ],
+      "click": 1,
+      "min": 40,
+      "max": 120,
+      "unit": " mm",
       "decimals": 0,
-      "reasoning": "Steiferer hinterer Stabilisator erzeugt mehr Rotation/Uebersteuern. Aggressiv versteift hinten, Sicher weicht auf fuer mehr Heckstabilitaet."
+      "reasoning": "Heck hoeher = mehr Rake: die Aero-Balance wandert nach vorne, das Auto dreht williger. Tiefer = ruhigeres Heck."
+    },
+    {
+      "key": "rideHeightFront",
+      "label": "Bodenfreiheit vorne",
+      "path": "advancedSetup.aeroBalance.rideHeightFront",
+      "steps": [
+        0,
+        -1,
+        -1
+      ],
+      "click": 1,
+      "min": 40,
+      "max": 100,
+      "unit": " mm",
+      "decimals": 0,
+      "reasoning": "Front tiefer = mehr Abtrieb vorne. Viele Setups stehen schon am Minimum, dann bleibt der Wert."
     },
     {
       "key": "brakeBias",
       "label": "Bremsbalance",
       "path": "advancedSetup.mechanicalBalance.brakeBias",
-      "perStep": -0.4,
-      "min": 50.0,
-      "max": 70.0,
+      "steps": [
+        0,
+        -1,
+        -2
+      ],
+      "click": 0.2,
+      "min": 43,
+      "max": 78,
       "unit": "%",
       "decimals": 1,
-      "reasoning": "Weiter vorne liegende Bremsbalance = stabiles, untersteuerndes Bremsen. Aggressiv schiebt die Balance leicht nach hinten (Rotation beim Trail-Braking), Sicher nach vorne. Schrittweite -0.4 = 2 ACC-Klicks (das Spiel verstellt in 0.2%-Schritten), damit jeder Slider-Wert im Spiel exakt einstellbar ist."
+      "reasoning": "Weiter hinten = mehr Rotation beim Anbremsen, weiter vorne = stabiler. In Spiel-Klicks (0.2 %, Mustang 0.3 %)."
     },
     {
-      "key": "preload",
-      "label": "Differential-Vorspannung",
-      "path": "advancedSetup.mechanicalBalance.preload",
-      "perStep": -20,
-      "min": 20,
-      "max": 300,
-      "unit": "Nm",
+      "key": "rearWing",
+      "label": "Heckflügel",
+      "path": "advancedSetup.aeroBalance.rearWing",
+      "steps": [
+        0,
+        0,
+        -1
+      ],
+      "click": 1,
+      "min": 0,
+      "max": 12,
+      "unit": "",
       "decimals": 0,
-      "reasoning": "Differential-Vorspannung (Preload, Nm) — das ist das Sperrdifferential, NICHT der Diffusor. Hoehere Vorspannung = mehr Traktion/Stabilitaet unter Last, aber traeger. Aggressiv senkt die Vorspannung (agileres Einlenken), Sicher erhoeht sie. Schrittweite -20 = 2 ACC-Klicks (das Spiel verstellt in 10-Nm-Schritten), damit jeder Slider-Wert im Spiel exakt einstellbar ist."
+      "reasoning": "Weniger Fluegel = weniger Heckstabilitaet bei hohem Tempo. Nur auf der aeussersten Stufe, weil auch die Vergleichs-Setups den Fluegel selten aendern."
     }
   ],
-  "_limitsComment": "carLimits: im Spiel einstellbarer Bereich je Auto [min, max] in Anzeigewerten. Aston Martin V8 aus Race Element (SetupParser/Cars/GT3/AMRV8VantageGT3.cs). Ferrari 296 und Mercedes-AMG Evo: Race Element hinterlegt dort keine Bereiche — als sichere Grenze gilt der groesste Wert, der in den oeffentlichen Setups (github.com/Lon3035/ACC_Setups) vorkommt; der Slider schlaegt damit nie einen Wert vor, den es im Spiel nicht gibt. Der Diffusor/Splitter wird bewusst NIE veraendert (beim Ferrari 296 und Aston V8 im Spiel fest).",
+  "_limitsComment": "carLimits: Bereich je Auto [min, max] in Anzeigewerten. Aston Martin V8 und Porsche 992 aus Race Element (SetupParser/Cars/GT3). Fuer Ferrari 296, Mercedes Evo und Mustang hinterlegt Race Element keine Bereiche — dort gilt der groesste Wert, der in oeffentlichen Setups (github.com/Lon3035/ACC_Setups) vorkommt: im Spiel sicher einstellbar, evtl. geht mehr. Der Diffusor/Splitter wird bewusst NIE veraendert.",
   "carLimits": {
     "ferrari_296_gt3": {
       "rearWing": [
@@ -87,11 +128,15 @@
       ],
       "brakeBias": [
         50.0,
-        70.0
+        59.0
       ],
-      "preload": [
-        20,
-        300
+      "rideHeightFront": [
+        50,
+        60
+      ],
+      "rideHeightRear": [
+        50,
+        68
       ]
     },
     "mercedes_amg_gt3_evo": {
@@ -109,11 +154,15 @@
       ],
       "brakeBias": [
         50.0,
-        70.0
+        59.6
       ],
-      "preload": [
-        20,
-        300
+      "rideHeightFront": [
+        42,
+        49
+      ],
+      "rideHeightRear": [
+        67,
+        82
       ]
     },
     "amr_v8_vantage_gt3": {
@@ -133,10 +182,71 @@
         57.0,
         78.0
       ],
-      "preload": [
-        20,
-        300
+      "rideHeightFront": [
+        55,
+        80
+      ],
+      "rideHeightRear": [
+        55,
+        90
       ]
+    },
+    "porsche_992_gt3_r": {
+      "rearWing": [
+        0,
+        12
+      ],
+      "arbFront": [
+        0,
+        6
+      ],
+      "arbRear": [
+        0,
+        6
+      ],
+      "brakeBias": [
+        43.0,
+        64.0
+      ],
+      "rideHeightFront": [
+        53,
+        85
+      ],
+      "rideHeightRear": [
+        55,
+        90
+      ]
+    },
+    "ford_mustang_gt3": {
+      "rearWing": [
+        0,
+        8
+      ],
+      "arbFront": [
+        0,
+        9
+      ],
+      "arbRear": [
+        0,
+        6
+      ],
+      "brakeBias": [
+        48.5,
+        59.0
+      ],
+      "rideHeightFront": [
+        50,
+        56
+      ],
+      "rideHeightRear": [
+        50,
+        80
+      ]
+    }
+  },
+  "carClicks": {
+    "ford_mustang_gt3": {
+      "brakeBias": 0.3
     }
   }
 }
