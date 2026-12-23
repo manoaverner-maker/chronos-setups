@@ -62,11 +62,11 @@ export async function createStage(canvas, { carId, color, still = false }) {
 
   // Spiegelung: dasselbe Auto an y=0 gekippt, darunter ein fast deckender Boden.
   const mirror = new THREE.Group(); mirror.scale.y = -1; scene.add(mirror);
-  const mirrored = createCar(carId, color); mirror.add(mirrored.object);
+  const mirrored = createCar(carId, color, { simple: true }); mirror.add(mirrored.object);
   const floorMat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
     vertexShader: 'varying vec3 w; void main(){ vec4 p = modelMatrix*vec4(position,1.); w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }',
-    fragmentShader: 'varying vec3 w; void main(){ float r = length(w.xz*vec2(.8,1.)); gl_FragColor = vec4(vec3(.035,.041,.055), mix(.84,.97,smoothstep(.5,2.6,r))*(1.-smoothstep(2.2,5.2,r))); }',
+    fragmentShader: 'varying vec3 w; void main(){ float r = length(w.xz*vec2(.8,1.)); gl_FragColor = vec4(mix(vec3(.105,.115,.14),vec3(.03,.036,.048),smoothstep(.2,3.4,r)), mix(.84,.97,smoothstep(.5,2.6,r))*(1.-smoothstep(2.2,5.2,r))); }',
   });
   const floor = new THREE.Mesh(new THREE.CircleGeometry(7, 64), floorMat); floor.rotation.x = -Math.PI / 2; floor.renderOrder = 1; scene.add(floor);
   // Kontaktschatten
