@@ -89,13 +89,13 @@ export default function SetupSheet({ baseline, adjustment }) {
           <Field label="Bremsbalance" value={mb.brakeBias} unit="%" change={ch['advancedSetup.mechanicalBalance.brakeBias']} />
           <Field label="Bremskraft" value={mb.brakeTorque} unit="%" />
           <Field label="Lenkübersetzung" value={mb.steeringRatio} />
-          <Field label="Differential-Vorspannung" value={mb.preload} unit=" Nm" change={ch['advancedSetup.mechanicalBalance.preload']} />
+          <Field label="Differential-Vorspannung" value={mb.preload} unit=" Nm" />
         </Group>
 
         <Group title="Aerodynamik">
           <Field label="Heckflügel" value={ae.rearWing} change={ch['advancedSetup.aeroBalance.rearWing']} />
-          <Field label="Bodenfreiheit vorne" value={ae.rideHeightFront} unit=" mm" />
-          <Field label="Bodenfreiheit hinten" value={ae.rideHeightRear} unit=" mm" />
+          <Field label="Bodenfreiheit vorne" value={ae.rideHeightFront} unit=" mm" change={ch['advancedSetup.aeroBalance.rideHeightFront']} />
+          <Field label="Bodenfreiheit hinten" value={ae.rideHeightRear} unit=" mm" change={ch['advancedSetup.aeroBalance.rideHeightRear']} />
           {/* Splitter/Diffusor ist bei den meisten GT3 (z. B. Ferrari 296) im Spiel fest auf 0 —
               die Zeile nur zeigen, wenn das Setup wirklich einen Wert > 0 hat. */}
           {ae.diffusor > 0 && <Field label="Diffusor" value={ae.diffusor} />}

@@ -3,10 +3,10 @@ import { fmtNum } from '../lib/format.js';
 
 // Top-Down-Fahrzeugschema (eigene Zeichnung) mit 4 Reifen, eingefärbt nach Druckfenster.
 const POS = {
-  fl: { x: 60, y: 104, label: 'VL' },
-  fr: { x: 200, y: 104, label: 'VR' },
-  rl: { x: 60, y: 286, label: 'HL' },
-  rr: { x: 200, y: 286, label: 'HR' },
+  fl: { x: 44, y: 104, label: 'VL' },
+  fr: { x: 216, y: 104, label: 'VR' },
+  rl: { x: 44, y: 286, label: 'HL' },
+  rr: { x: 216, y: 286, label: 'HR' },
 };
 
 function Wheel({ p, w }) {
@@ -15,14 +15,14 @@ function Wheel({ p, w }) {
   return (
     <g>
       <motion.rect
-        x={p.x - 19} y={p.y - 34} width="38" height="68" rx="9"
+        x={p.x - 31} y={p.y - 34} width="62" height="68" rx="9"
         fill={color} stroke={color} strokeWidth="2"
         initial={{ opacity: 0.15 }} animate={{ fillOpacity: 0.22, opacity: 1 }}
       />
       <text x={p.x} y={p.y - 40} textAnchor="middle" fontSize="11" fill="var(--muted)">{p.label}</text>
       <text x={p.x} y={p.y - 2} textAnchor="middle" fontSize="19" fontWeight="700" fill="var(--ink)" fontFamily="'JetBrains Mono', monospace">{fmtNum(w.recommendedCold)}</text>
-      <text x={p.x} y={p.y + 13} textAnchor="middle" fontSize="9" fill="var(--muted)">psi kalt</text>
-      <text x={p.x} y={p.y + 27} textAnchor="middle" fontSize="8.5" fill="var(--muted)" opacity="0.8">▲{fmtNum(w.expectedHot)} heiß</text>
+      <text x={p.x} y={p.y + 13} textAnchor="middle" fontSize="10" fill="var(--muted)">psi kalt</text>
+      <text x={p.x} y={p.y + 27} textAnchor="middle" fontSize="10" fill="var(--muted)">{fmtNum(w.expectedHot)} heiß</text>
     </g>
   );
 }

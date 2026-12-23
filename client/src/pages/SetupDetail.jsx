@@ -161,8 +161,9 @@ export default function SetupDetail() {
                     />
                   </div>
                   <FuelCalculator
+                    key={`${car}/${track}`}
                     lapTimeStr={data?.referenceTimes?.pro ?? data?.referenceTimes?.alien}
-                    lengthKm={trackInfo?.lengthKm}
+                    fuel={data?.fuel}
                   />
                 </div>
               ),

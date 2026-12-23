@@ -27,7 +27,7 @@ export default function SafetySlider({ adjustment, value, onChange }) {
           >
             <span className="text-muted">
               {c.label}
-              {c.atLimit && <span className="ml-1.5 text-[10px] text-warn">Spiel-Grenze</span>}
+              {c.atLimit && <span className="ml-1.5 text-[10px] text-warn">Grenze</span>}
             </span>
             <span className="tabular-nums">
               <span className="text-muted/70">{c.from}</span>
@@ -42,8 +42,9 @@ export default function SafetySlider({ adjustment, value, onChange }) {
       </div>
 
       <p className="text-[11px] text-muted mt-3">
-        Verändert nur Heckflügel, Stabilisatoren, Bremsbalance und Differential-Vorspannung (Preload, Sperrdifferential).
-        Der Diffusor bzw. Splitter wird nie verstellt.
+        Verändert nur Stabilisatoren, Bodenfreiheit, Bremsbalance und auf der letzten Stufe den Heckflügel, in
+        ganzen Spiel-Klicks. Richtung und Größe sind aus dem Vergleich von Quali- und Renn-Setups abgelesen.
+        Diffusor, Splitter und Differential bleiben unverändert.
       </p>
     </div>
   );
