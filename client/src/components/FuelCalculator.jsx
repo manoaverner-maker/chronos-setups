@@ -9,17 +9,24 @@ function parseLap(str) {
   if (!m) return null;
   return (+(m[1] || 0)) * 60 + +m[2] + (m[3] ? +`0.${m[3]}` : 0);
 }
-const fmtLap = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
+const fmtLap = (s) => { const z = Math.round(s * 10); return `${Math.floor(z / 600)}:${((z % 600) / 10).toFixed(1).padStart(4, '0')}`; };
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 function Feld({ label, value, onChange, step = 1, min = 1, suffix }) {
+  // Waehrend des Tippens darf das Feld leer oder halb fertig sein; gerechnet wird mit dem letzten gueltigen Wert.
+  const [text, setText] = useState(null);
   return (
     <label className="block">
       <span className="text-[11px] uppercase tracking-wider text-muted">{label}</span>
       <div className="mt-1 flex items-center glass rounded-xl px-2.5 py-1.5">
         <input
-          type="number" value={value} step={step} min={min}
-          onChange={(e) => onChange(Math.max(min, Number(e.target.value)))}
+          type="number" inputMode="decimal" value={text ?? value} step={step} min={min}
+          onChange={(e) => {
+            setText(e.target.value);
+            const n = Number(e.target.value);
+            if (e.target.value !== '' && n >= min) onChange(n);
+          }}
+          onBlur={() => setText(null)}
           className="w-full bg-transparent outline-none mono text-ink text-base"
         />
         {suffix && <span className="text-xs text-muted ml-1">{suffix}</span>}
@@ -28,52 +35,69 @@ function Feld({ label, value, onChange, step = 1, min = 1, suffix }) {
   );
 }
 
-export default function FuelCalculator({ lapTimeStr, lengthKm, titel = 'Tank- & Stint-Rechner' }) {
+/**
+ * Rechnet Runden, Startfuellung und Nachtankmengen.
+ * Ein Zeitrennen endet nach der Runde, in der die Zeit ablaeuft. Die Reserverunde kommt einmal beim Start
+ * in den Tank und bleibt drin, nachgetankt wird nur, was der naechste Stint verbraucht.
+ */
+export function planFuel({ minuten, lapSec, proRunde, tank, formation, stopps }) {
+  const runden = Math.floor((minuten * 60) / lapSec) + 1;
+  const reserve = proRunde;
+  const formationSprit = formation ? proRunde : 0;
+  const grenzen = [0];
+  for (const t of stopps) {
+    const runde = clamp(Math.round((t * 60) / lapSec), 1, runden - 1);
+    if (runde > grenzen[grenzen.length - 1]) grenzen.push(runde);
+  }
+  if (runden > grenzen[grenzen.length - 1]) grenzen.push(runden);
+
+  const auf = (l) => Math.ceil(+l.toFixed(4)); // 30.000000004 nicht auf 31 aufrunden
+  const plan = grenzen.slice(1).map((bis, i) => {
+    const laps = bis - grenzen[i];
+    const verbrauch = laps * proRunde;
+    return {
+      stint: i + 1, vonRunde: grenzen[i] + 1, bisRunde: bis, laps,
+      sprit: auf(verbrauch + (i === 0 ? formationSprit + reserve : 0)),
+      ueberTank: verbrauch + reserve + (i === 0 ? formationSprit : 0) > tank,
+    };
+  });
+
+  // Wie viele Stopps braucht es mindestens?
+  const ersterStint = Math.floor((tank - reserve - formationSprit) / proRunde + 1e-9);
+  const weitere = Math.floor((tank - reserve) / proRunde + 1e-9);
+  const minStopps = runden <= ersterStint ? 0 : weitere > 0 && ersterStint > 0 ? Math.ceil((runden - ersterStint) / weitere) : null;
+  return { runden, plan, minStopps, start: plan[0].sprit, problem: plan.some((s) => s.ueberTank) };
+}
+
+export default function FuelCalculator({ lapTimeStr, fuel = null, titel = 'Tank- & Stint-Rechner' }) {
+  // null = noch nichts eingegeben, dann gelten Referenzzeit und Verbrauch der Strecke.
+  const [lapText, setLapText] = useState(null);
+  const [proRundeEin, setProRunde] = useState(null);
   const refLap = parseLap(lapTimeStr);
-  const [lapText, setLapText] = useState(refLap ? fmtLap(refLap) : '1:50.0');
-  const lapSec = parseLap(refLap ? lapTimeStr : lapText) ?? 110;
+  const eingabe = parseLap(lapText);
+  const lapGueltig = eingabe != null && eingabe >= 30;
+  const lapSec = lapGueltig ? eingabe : refLap ?? 110;
+  const proRunde = proRundeEin ?? fuel?.perLap ?? 2.8;
 
   const [minuten, setMinuten] = useState(60);
-  const [proRunde, setProRunde] = useState(lengthKm ? Math.max(1.5, +(lengthKm * 0.55).toFixed(1)) : 2.8);
   const [tank, setTank] = useState(120);
   const [formation, setFormation] = useState(true);
-  const [stopps, setStopps] = useState([30]);
+  const [stoppsEin, setStopps] = useState(null); // null = ein Stopp zur Rennhaelfte
+  const stopps = useMemo(() => stoppsEin ?? [Math.round(minuten / 2)], [stoppsEin, minuten]);
   const [details, setDetails] = useState(false);
 
   const gueltig = useMemo(
-    () => [...new Set(stopps.map((t) => clamp(Math.round(t), 1, minuten - 1)))]
-      .filter((t) => t > 0 && t < minuten).sort((a, b) => a - b),
+    () => [...new Set(stopps.map((t) => Math.round(t)))].filter((t) => t > 0 && t < minuten).sort((a, b) => a - b),
     [stopps, minuten],
   );
-
-  const r = useMemo(() => {
-    const runden = Math.max(1, Math.ceil((minuten * 60) / lapSec) + 1);
-    const reserve = proRunde;
-    const formationSprit = formation ? proRunde : 0;
-    const grenzen = [0];
-    for (const t of gueltig) {
-      grenzen.push(clamp(Math.round((t * 60) / lapSec), grenzen[grenzen.length - 1] + 1, runden - 1));
-    }
-    grenzen.push(runden);
-
-    const plan = [];
-    for (let i = 0; i < grenzen.length - 1; i++) {
-      const laps = grenzen[i + 1] - grenzen[i];
-      const sprit = Math.ceil(laps * proRunde + reserve + (i === 0 ? formationSprit : 0));
-      plan.push({
-        stint: i + 1, vonRunde: grenzen[i] + 1, bisRunde: grenzen[i + 1],
-        vonMin: i === 0 ? 0 : gueltig[i - 1], bisMin: i < gueltig.length ? gueltig[i] : minuten,
-        laps, sprit, ueberTank: sprit > tank,
-      });
-    }
-    const gesamt = Math.ceil(runden * proRunde + formationSprit + reserve);
-    return {
-      runden, plan, gesamt,
-      minStopps: Math.max(0, Math.ceil(gesamt / tank) - 1),
-      start: plan[0]?.sprit ?? gesamt,
-      problem: plan.some((s) => s.ueberTank),
-    };
-  }, [minuten, proRunde, tank, formation, gueltig, lapSec]);
+  const r = useMemo(
+    () => planFuel({ minuten, lapSec, proRunde, tank, formation, stopps: gueltig }),
+    [minuten, proRunde, tank, formation, gueltig, lapSec],
+  );
+  const herkunft = proRundeEin != null ? null
+    : !fuel ? 'Verbrauch ist ein allgemeiner Startwert. Trag deinen eigenen ein.'
+    : fuel.estimated ? 'Verbrauch für diese Strecke geschätzt. Trag nach ein paar Runden deinen eigenen ein.'
+    : 'Verbrauch aus öffentlichen Setups für dieses Auto und diese Strecke.';
 
   function stoppHinzu() {
     const pts = [0, ...gueltig, minuten];
@@ -98,20 +122,20 @@ export default function FuelCalculator({ lapTimeStr, lengthKm, titel = 'Tank- & 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-4">
         <Feld label="Renndauer" value={minuten} onChange={setMinuten} suffix="min" />
         <Feld label="Sprit/Runde" value={proRunde} onChange={setProRunde} step={0.1} min={0.5} suffix="L" />
-        {!refLap && (
-          <label className="block">
-            <span className="text-[11px] uppercase tracking-wider text-muted">Rundenzeit</span>
-            <div className="mt-1 flex items-center glass rounded-xl px-2.5 py-1.5">
-              <input
-                value={lapText}
-                onChange={(e) => setLapText(e.target.value)}
-                placeholder="1:50.0"
-                className="w-full bg-transparent outline-none mono text-ink text-base"
-              />
-            </div>
-          </label>
-        )}
+        <label className="block">
+          <span className="text-[11px] uppercase tracking-wider text-muted">Rundenzeit</span>
+          <div className="mt-1 flex items-center glass rounded-xl px-2.5 py-1.5">
+            <input
+              value={lapText ?? fmtLap(lapSec)}
+              onChange={(e) => setLapText(e.target.value)}
+              onBlur={() => { if (!lapGueltig) setLapText(null); }}
+              placeholder="1:50.0"
+              className="w-full bg-transparent outline-none mono text-ink text-base"
+            />
+          </div>
+        </label>
       </div>
+      {herkunft && <p className="text-[11px] text-muted mt-2">{herkunft}</p>}
 
       {/* Das Ergebnis, um das es geht. */}
       <div className="mt-5 flex items-end justify-between gap-4">
@@ -129,7 +153,10 @@ export default function FuelCalculator({ lapTimeStr, lengthKm, titel = 'Tank- & 
 
       {r.problem && (
         <p className="text-[11px] text-red-400 mt-2">
-          ⚠ Ein Stint passt nicht in den {tank}-L-Tank — mind. {r.minStopps} Stopp{r.minStopps === 1 ? '' : 's'} nötig.
+          ⚠ Ein Stint passt nicht in den {tank}-L-Tank.
+          {r.minStopps == null ? ' Bitte Tank und Verbrauch prüfen.'
+            : gueltig.length < r.minStopps ? ` Mindestens ${r.minStopps} Stopp${r.minStopps === 1 ? '' : 's'} nötig.`
+            : ' Die Stopps gleichmäßiger verteilen.'}
         </p>
       )}
 
@@ -191,16 +218,17 @@ export default function FuelCalculator({ lapTimeStr, lengthKm, titel = 'Tank- & 
               {r.plan.map((s) => (
                 <div key={s.stint} className="flex items-center justify-between text-sm py-2">
                   <span className="text-muted">
-                    Stint {s.stint} · Min {s.vonMin}–{s.bisMin} · Rd {s.vonRunde}–{s.bisRunde}
+                    Stint {s.stint} · Rd {s.vonRunde}–{s.bisRunde}
                   </span>
-                  <span className={`mono font-semibold ${s.ueberTank ? 'text-red-400' : 'text-car'}`}>{s.sprit} L</span>
+                  <span className={`mono font-semibold ${s.ueberTank ? 'text-red-400' : 'text-car'}`}>{s.stint === 1 ? 'Start ' : '+'}{s.sprit} L</span>
                 </div>
               ))}
             </div>
           </div>
 
           <p className="text-[11px] text-muted">
-            Inkl. {formation ? 'Einführungsrunde und ' : ''}1 Runde Reserve je Stint. Verbrauch je nach Fahrstil anpassen.
+            Startfüllung inkl. {formation ? 'Einführungsrunde und ' : ''}1 Runde Reserve. „+“ ist die Menge, die du beim Stopp nachtankst.
+            Die Standzeit an der Box ist nicht abgezogen, der Plan liegt also eher auf der sicheren Seite.
           </p>
         </div>
       )}

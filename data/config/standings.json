@@ -1001,9 +1001,9 @@
     {
       "season": 3,
       "name": "Saison 3",
-      "status": "geplant",
+      "status": "live",
       "lastUpdated": null,
-      "note": "Saison 3 startet am 16.09.2026 (Solo) bzw. 19.09.2026 (Team) — der Rennkalender steht, die Wertung kommt nach dem ersten Rennen.",
+      "note": "Alle acht Rennen der Saison 3 sind gefahren (bis 07.11.2026). Die Endtabellen sind hier noch nicht eingetragen.",
       "champions": null,
       "soloStandings": [],
       "driverStandings": [],
@@ -1111,6 +1111,49 @@
           "car": "Ferrari 296 GT3"
         }
       ]
+    },
+    {
+      "season": 4,
+      "name": "Saison 4",
+      "status": "geplant",
+      "lastUpdated": null,
+      "note": "Saison 4 startet am 09.01.2027 in Paul Ricard — die Wertung kommt nach dem ersten Rennen.",
+      "champions": null,
+      "soloStandings": [],
+      "driverStandings": [],
+      "teamStandings": [],
+      "sources": null,
+      "principals": [
+        "@Djlowtom — Manoa Verner #26",
+        "@StReApZ_Yt — Noel Pfeiffer #53"
+      ],
+      "pointsSystem": {
+        "race": [
+          25,
+          20,
+          16,
+          13,
+          11,
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "qualiBonus": [
+          3,
+          2,
+          1
+        ],
+        "note": "Keine Punkte für die schnellste Rennrunde"
+      },
+      "teams": [],
+      "reservePool": []
     }
   ]
 }

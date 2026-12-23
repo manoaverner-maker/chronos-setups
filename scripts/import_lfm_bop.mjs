@@ -59,7 +59,12 @@ const CARS = {
   'ferrari 296 gt3|2023': 'ferrari_296_gt3',
   'amr v8 vantage|2019': 'amr_v8_vantage_gt3',
   'mercedes-amg gt3|2020': 'mercedes_amg_gt3_evo',
+  'porsche 992 gt3 r|2023': 'porsche_992_gt3_r',
+  'porsche 911 gt3 r (992)|2023': 'porsche_992_gt3_r',
+  'ford mustang gt3|2024': 'ford_mustang_gt3',
 };
+
+const TEAM_CARS = new Set(Object.values(CARS)).size;
 
 // "27.07.26, 09:21" -> "2026-07-27T09:21"
 function isoDate(s) {
@@ -120,10 +125,10 @@ function main() {
   };
   fs.writeFileSync(OUT, JSON.stringify(doc, null, 2) + '\n');
 
-  const unvollstaendig = Object.entries(tracks).filter(([, t]) => Object.keys(t.cars).length < 3);
+  const unvollstaendig = Object.entries(tracks).filter(([, t]) => Object.keys(t.cars).length < TEAM_CARS);
   console.log(`${found} Strecken geschrieben nach ${path.relative(process.cwd(), OUT)}`);
   if (unvollstaendig.length) {
-    console.log('Unvollstaendig (nicht alle drei Team-Autos gefunden):');
+    console.log('Unvollstaendig (nicht alle Team-Autos gefunden):');
     for (const [id, t] of unvollstaendig) console.log(`  ${id}: ${Object.keys(t.cars).join(', ') || 'keine'}`);
   }
   if (unknownTracks.size) console.log('Unbekannte Streckennamen (ignoriert):', [...unknownTracks].join(', '));

@@ -1,6 +1,6 @@
 {
-  "_comment": "ASPL Rennkalender, eine Saison je Eintrag. status: final = gefahren · geplant = Kalender steht noch aus. \"track\" verweist auf eine id in tracks.json. currentSeason steuert, welche Saison die App zuerst zeigt — bei Saison 3 umstellen, sobald der Kalender eingetragen ist.",
-  "currentSeason": 3,
+  "_comment": "ASPL Rennkalender, eine Saison je Eintrag. status: final = gefahren · live = aktuelle Saison · geplant = Kalender steht noch aus. \"track\" verweist auf eine id in tracks.json. currentSeason steuert, welche Saison die App zuerst zeigt.",
+  "currentSeason": 4,
   "seasons": [
     {
       "id": 2,
@@ -68,7 +68,7 @@
     {
       "id": 3,
       "name": "Saison 3",
-      "status": "live",
+      "status": "final",
       "note": "Rennkalender der Liga vom 05.09.2026. Die angegebene Zeit ist der Quali-Start, Training beginnt 60 Minuten vorher.",
       "series": [
         {
@@ -172,6 +172,66 @@
               "round": 8,
               "track": "cota",
               "date": "2026-11-04"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Saison 4",
+      "status": "live",
+      "note": "Rennkalender der Team Series. Die angegebene Zeit ist der Quali-Start, Training beginnt 60 Minuten vorher.",
+      "series": [
+        {
+          "id": "team",
+          "name": "Team Series",
+          "day": "Samstag",
+          "schedule": {
+            "training": "19:00",
+            "quali": "20:00",
+            "race": "20:20"
+          },
+          "rounds": [
+            {
+              "round": 1,
+              "track": "paul_ricard",
+              "date": "2027-01-09"
+            },
+            {
+              "round": 2,
+              "track": "suzuka",
+              "date": "2027-01-16"
+            },
+            {
+              "round": 3,
+              "track": "red_bull_ring",
+              "date": "2027-01-23"
+            },
+            {
+              "round": 4,
+              "track": "mount_panorama",
+              "date": "2027-01-30"
+            },
+            {
+              "round": 5,
+              "track": "kyalami",
+              "date": "2027-02-06"
+            },
+            {
+              "round": 6,
+              "track": "laguna_seca",
+              "date": "2027-02-13"
+            },
+            {
+              "round": 7,
+              "track": "spa",
+              "date": "2027-02-20"
+            },
+            {
+              "round": 8,
+              "track": "nbr_24h",
+              "date": "2027-02-27"
             }
           ]
         }

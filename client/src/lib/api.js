@@ -92,13 +92,16 @@ export async function getSetup(car, track, { airTemp, trackTemp, slider, file } 
   // Explizit gewählte Variante gewinnt; sonst die erste (Index ist vorsortiert:
   // Team-Setup zuerst, dann Rennen vor Quali, Regen zuletzt).
   const entry = (file && entries.find((e) => e.file === file)) ?? entries[0];
-  const [baseline, model, adjustments, refTimesAll, bopAll] = await Promise.all([
+  const [baseline, model, adjustments, refTimesAll, bopAll, fuelAll] = await Promise.all([
     load(`/data/setups/${car}/${track}/${entry.file}`),
     cfg('pressure_model'),
     cfg('setup_adjustments'),
     cfg('reference_times'),
     cfg('bop').catch(() => null), // BoP ist optional — fehlt sie, blendet die App sie aus
+    cfg('fuel').catch(() => null), // ohne Verbrauchsdaten startet der Tankrechner mit seinem Standardwert
   ]);
+  const fuelReal = fuelAll?.perLap?.[car]?.[track];
+  const fuelPerLap = fuelReal ?? fuelAll?.estimated?.[car]?.[track] ?? null;
   const ref = baseline.referenceTemp || {};
   const air = airTemp ?? ref.air;
   const trk = trackTemp ?? ref.track;
@@ -116,6 +119,7 @@ export async function getSetup(car, track, { airTemp, trackTemp, slider, file } 
     bop: bopAll?.tracks?.[track]?.cars?.[car]
       ? { ...bopAll.tracks[track].cars[car], version: bopAll.tracks[track].version, activeSince: bopAll.tracks[track].activeSince }
       : null,
+    fuel: fuelPerLap != null ? { perLap: fuelPerLap, estimated: fuelReal == null } : null,
     referenceTimes,
     referenceTimesAvailable: !!referenceTimes && Object.values(referenceTimes).some((v) => v != null),
     referenceTimesEstimated: refTimesAll.estimated ?? false,

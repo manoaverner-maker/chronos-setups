@@ -1,16 +1,15 @@
-// Reifendruck-Temperatur-Engine (deterministisch, physikbasiert).
+// Reifendruck-Temperatur-Engine (deterministisch).
 //
-// Idee: Ein Baseline-Setup wurde bei einer Referenztemperatur (Luft/Strecke) gebaut.
-// Bei abweichender Temperatur baut der Reifen anders Druck auf. Damit der Heissdruck
-// im Zielfenster bleibt, wird der KALTDRUCK angepasst:
+// Ein Baseline-Setup ist fuer eine Referenztemperatur gebaut: dort landet jedes Rad im
+// Zielfenster — ungleiche Kaltdruecke gleichen aus, dass die Raeder verschieden heiss
+// werden. Bei anderer Temperatur wird der KALTDRUCK nachgefuehrt:
 //
-//   empfohlener_kaltdruck = baseline_kaltdruck - psiPerDegC * gewichtetes_temp_delta
+//   kalt = baseline - psiPerDegC * dT + psiPerDuctClick * dKanal(Achse)
+//   dT   = wTrack*(trackTemp - refTrack) + wAir*(airTemp - refAir)
 //
-// gewichtetes_temp_delta = wTrack*(trackTemp - refTrack) + wAir*(airTemp - refAir)
-//
-// Der erwartete Heissdruck ergibt sich aus einem geschaetzten, konstanten Druckaufbau B
-// (B = Zielheissdruck - mittlerer Baseline-Kaltdruck), sodass das Baseline-Setup bei
-// Referenztemperatur per Definition im Ziel landet.
+// dKanal ist die empfohlene Aenderung der Bremsluft: weiter offen kuehlt die Raeder mit,
+// der Kaltdruck muss dafuer wieder hoch. Beide Faktoren sind an oeffentlichen Setups
+// gemessen (pressure_model.json, _reasoning).
 
 import { roundTo } from '../lib/setupUtils.js';
 
@@ -19,8 +18,7 @@ const WHEELS = ['fl', 'fr', 'rl', 'rr'];
 /**
  * Bremsluftkanal-Empfehlung: pro `degPerClick` Grad gewichteter Temperaturabweichung
  * 1 Klick (waermer -> oeffnen, kaelter -> schliessen), auf den Spielbereich geklemmt.
- * Die Kanaele steuern seit ACC v1.8 fast nur die Bremstemperatur — der Reifendruck
- * wird deshalb bewusst NICHT ueber die Kanaele korrigiert.
+ * Den Einfluss auf den Reifendruck rechnet computePressures ein.
  */
 export function computeBrakeDucts({ baseline, model, weightedDelta }) {
   const cfg = model?.brakeDucts;
@@ -74,26 +72,28 @@ export function computePressures({ baseline, model, carId, airTemp, trackTemp })
 
   const weightedDelta = wTrack * (trackTemp - ref.track) + wAir * (airTemp - ref.air);
 
-  const baseVals = WHEELS.map((w) => cold[w]).filter((v) => typeof v === 'number');
-  const meanBase = baseVals.reduce((a, b) => a + b, 0) / baseVals.length;
-  const buildup = params.targetHotPressure - meanBase; // geschaetzter Druckaufbau
+  const brakeDucts = computeBrakeDucts({ baseline, model, weightedDelta });
+  const psiPerDuctClick = model.brakeDucts?.psiPerDuctClick ?? 0;
+  const ductClicks = (d) => (d ? d.recommended - d.baseline : 0);
 
   // Im Spiel einstellbarer Kaltdruck (Klick-Basis wie im Import: dry 20.3, wet 24.0; max 35.0).
   const [pMin, pMax] = compound === 'wet' ? [24.0, 35.0] : [20.3, 35.0];
 
   const wheels = {};
   for (const w of WHEELS) {
-    const base = cold[w];
-    const recommendedCold = roundTo(Math.min(pMax, Math.max(pMin, base - k * weightedDelta)), 1);
-    // Mit empfohlenem Kaltdruck landet der Heissdruck wieder bei base + buildup (= Referenzniveau).
-    const expectedHot = roundTo(base + buildup, 1);
-    // Ohne Anpassung (gleicher Kaltdruck wie Baseline) driftet der Heissdruck mit der Temperatur.
-    const expectedHotIfUnchanged = roundTo(base + buildup + k * weightedDelta, 1);
+    const baseCold = cold[w];
+    if (typeof baseCold !== 'number') continue;
+    const tempDrift = k * weightedDelta; // Heissdruck-Aenderung durch die Temperatur
+    const ductDrop = psiPerDuctClick * ductClicks(w[0] === 'f' ? brakeDucts?.front : brakeDucts?.rear);
+    const recommendedCold = roundTo(Math.min(pMax, Math.max(pMin, baseCold - tempDrift + ductDrop)), 1);
+    // Weicht nur dann vom Ziel ab, wenn der Kaltdruck an die Spiel-Grenze stoesst.
+    const expectedHot = roundTo(params.targetHotPressure + (recommendedCold - baseCold) + tempDrift - ductDrop, 1);
     wheels[w] = {
-      baselineCold: base,
+      baselineCold: baseCold,
       recommendedCold,
       expectedHot,
-      expectedHotIfUnchanged,
+      // Kaltdruck und Kanaele wie in der Baseline: so weit driftet der Heissdruck.
+      expectedHotIfUnchanged: roundTo(params.targetHotPressure + tempDrift, 1),
       inWindow: expectedHot >= winLo && expectedHot <= winHi,
     };
   }
@@ -105,7 +105,8 @@ export function computePressures({ baseline, model, carId, airTemp, trackTemp })
     compoundWindows: Object.fromEntries(
       Object.entries(base.compounds ?? {}).map(([c, v]) => [c, { target: v.targetHotPressure, window: v.hotPressureWindow }]),
     ),
-    brakeDucts: computeBrakeDucts({ baseline, model, weightedDelta }),
+    brakeDucts,
+    psiPerDuctClick,
     targetHotPressure: params.targetHotPressure,
     hotPressureWindow: params.hotPressureWindow,
     psiPerDegC: k,

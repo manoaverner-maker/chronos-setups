@@ -32,17 +32,18 @@ export default function PressurePanel({ pressures }) {
 
       <p className="text-[11px] text-muted mt-3">
         Temp-Delta {pressures.weightedDelta >= 0 ? '+' : ''}{pressures.weightedDelta}° (75 % Strecke, 25 % Luft) · Kaltdruck
-        {' '}−{fmtNum(pressures.psiPerDegC)} psi pro Grad, damit der Heißdruck im Fenster bleibt
+        {' '}−{String(pressures.psiPerDegC).replace('.', ',')} psi pro Grad, damit der Heißdruck im Fenster bleibt.
+        Der Wert ist an öffentlichen Setups für verschiedene Temperaturen gemessen.
       </p>
 
-      <BrakeDucts ducts={pressures.brakeDucts} />
+      <BrakeDucts ducts={pressures.brakeDucts} psiPerClick={pressures.psiPerDuctClick} />
       <HotPressureInfo windows={pressures.compoundWindows} compound={pressures.compound} />
     </div>
   );
 }
 
 // Bremsluftkanaele: Empfehlung nach Temperatur + Ziel-Bremstemperaturen zum Gegenpruefen.
-function BrakeDucts({ ducts }) {
+function BrakeDucts({ ducts, psiPerClick }) {
   if (!ducts) return null;
   const row = (label, d) => {
     const diff = d.recommended - d.baseline;
@@ -72,8 +73,10 @@ function BrakeDucts({ ducts }) {
         {row(`Hinten · Belag ${ducts.rear.pad}`, ducts.rear)}
       </div>
       <p className="text-[11px] text-muted mt-1.5">
-        {hint} Richtwert — maßgeblich ist die Bremstemperatur im Spiel. Seit ACC v1.8 ändern die Kanäle die
-        Reifentemperatur kaum noch, deshalb bleibt der Reifendruck davon unberührt.
+        {hint} Richtwert — maßgeblich ist die Bremstemperatur im Spiel. Offenere Kanäle kühlen auch die Reifen:
+        rund {String(psiPerClick).replace('.', ',')} psi weniger Heißdruck pro Klick an dieser Achse. Der Kaltdruck
+        oben ist für die hier empfohlenen Kanäle gerechnet. Fährst du andere, pro Klick weiter offen{' '}
+        {String(psiPerClick).replace('.', ',')} psi mehr einfüllen, weiter zu entsprechend weniger.
       </p>
     </div>
   );

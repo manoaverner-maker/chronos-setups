@@ -81,7 +81,9 @@ aspl-racing-app/
 - ✅ Saison 2 abgeschlossen: Solo-Champion E. Sprott, Teammeister Golden Dynasty
 - ✅ Saison 3: Rennkalender für Team- und Solo-Series eingetragen (8 Rennen, ab 16.09.2026),
   alle acht Strecken haben für jedes Auto Setups
-- ⏳ Saison 3: Wertung folgt nach dem ersten Rennen
+- ⏳ Saison 3: gefahren, Endtabellen noch nicht eingetragen
+- ✅ Saison 4: Kalender der Team Series eingetragen (8 Rennen, ab 09.01.2027)
+- Tankrechner: Verbrauch je Auto/Strecke aus `data/config/fuel.json` (`scripts/build_fuel.py`)
 - ⏳ Offen: Ferrari NBR 24h + NBR GP, Mercedes-AMG, Aston Martin, Referenzzeiten
 
 ## Designprinzipien (aus dem Prompt)

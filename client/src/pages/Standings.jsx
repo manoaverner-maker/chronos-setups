@@ -174,7 +174,7 @@ export default function Standings() {
       <Link to="/" className="text-sm text-muted hover:text-ink transition-colors">‹ Garage</Link>
       <div className="mt-3 mb-5">
         <p className="text-xs uppercase tracking-[0.25em] text-car">
-          ASPL Racing Series · {data?.name ?? `Saison ${data?.season ?? 2}`}
+          ASPL Racing Series · {data?.name ?? `Saison ${data?.season ?? ''}`}
           {abgeschlossen && <span className="text-muted"> · abgeschlossen</span>}
         </p>
         <h1 className="display text-3xl sm:text-4xl lg:text-5xl font-bold mt-1">Championship</h1>
