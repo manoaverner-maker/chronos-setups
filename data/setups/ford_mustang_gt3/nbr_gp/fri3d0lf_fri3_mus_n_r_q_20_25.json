@@ -1,0 +1,93 @@
+{
+  "carName": "ford_mustang_gt3",
+  "author": "Fri3d0lf",
+  "variant": "Quali",
+  "_source": "Fri3d0lf — importiert aus github.com/Lon3035/ACC_Setups (ford_mustang_gt3/nurburgring/FRI3_MUS_NÜR_Q_20_25_v1.10.2.json), klick-dekodiert mit Race-Element-Tabellen (github.com/RiddleTime/Race-Element)",
+  "referenceTemp": {
+    "air": 20,
+    "track": 25
+  },
+  "basicSetup": {
+    "tyres": {
+      "compound": "dry",
+      "coldPressure": {
+        "fl": 25.3,
+        "fr": 25.6,
+        "rl": 25.2,
+        "rr": 25.3
+      }
+    },
+    "alignment": {
+      "camber": {
+        "fl": -4,
+        "fr": -4,
+        "rl": -3.5,
+        "rr": -3.5
+      },
+      "toe": {
+        "fl": -0.13,
+        "fr": -0.13,
+        "rl": 0.05,
+        "rr": 0.05
+      },
+      "caster": 12.3
+    },
+    "electronics": {
+      "tc1": 5,
+      "tc2": 0,
+      "abs": 3,
+      "ecuMap": 1
+    },
+    "strategy": {
+      "fuel": 13,
+      "tyreSet": 1,
+      "frontBrakePad": 1,
+      "rearBrakePad": 1
+    }
+  },
+  "advancedSetup": {
+    "mechanicalBalance": {
+      "arbFront": 2,
+      "arbRear": 3,
+      "brakeTorque": 100,
+      "brakeBias": 52.4,
+      "steeringRatio": 13,
+      "preload": 20,
+      "wheelRate": {
+        "front": 120000,
+        "rear": 120000
+      },
+      "bumpstopRate": {
+        "front": 400,
+        "rear": 400
+      },
+      "bumpstopRange": {
+        "front": 15,
+        "rear": 30
+      }
+    },
+    "dampers": {
+      "front": {
+        "bumpSlow": 7,
+        "bumpFast": 5,
+        "reboundSlow": 7,
+        "reboundFast": 6
+      },
+      "rear": {
+        "bumpSlow": 6,
+        "bumpFast": 5,
+        "reboundSlow": 6,
+        "reboundFast": 7
+      }
+    },
+    "aeroBalance": {
+      "rideHeightFront": 50,
+      "rideHeightRear": 60,
+      "rearWing": 8,
+      "diffusor": 0,
+      "brakeDuctFront": 3,
+      "brakeDuctRear": 2
+    }
+  },
+  "track": "nbr_gp"
+}

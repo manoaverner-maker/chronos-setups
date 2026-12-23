@@ -30,6 +30,26 @@
       "image": "/images/cars/amr_v8_vantage_gt3.jpg",
       "accentColor": "#00665E",
       "available": true
+    },
+    {
+      "id": "porsche_992_gt3_r",
+      "displayName": "Porsche 911 GT3 R (992)",
+      "manufacturer": "Porsche",
+      "year": 2023,
+      "class": "GT3",
+      "image": "/images/cars/porsche_992_gt3_r.jpg",
+      "accentColor": "#5BD11B",
+      "available": true
+    },
+    {
+      "id": "ford_mustang_gt3",
+      "displayName": "Ford Mustang GT3",
+      "manufacturer": "Ford",
+      "year": 2024,
+      "class": "GT3",
+      "image": "/images/cars/ford_mustang_gt3.jpg",
+      "accentColor": "#2F7BE8",
+      "available": true
     }
   ]
 }

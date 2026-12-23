@@ -8,6 +8,9 @@
 //
 // Aufruf:  node scripts/import_acc_setups.mjs          (lädt + schreibt data/setups/…)
 //          node scripts/import_acc_setups.mjs --dry    (nur anzeigen, nichts schreiben)
+//          node scripts/import_acc_setups.mjs porsche_992_gt3_r ford_mustang_gt3 --author=Fri3d0lf
+//                                                      (nur diese Autos / dieser Ersteller)
+//          … --local=/pfad/zu/ACC_Setups               (geklontes Repo statt GitHub-API, ohne Abfragelimit)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +20,8 @@ const OUT_ROOT = path.resolve(__dirname, '../data/setups');
 const REPO = 'Lon3035/ACC_Setups';
 const RAW = `https://raw.githubusercontent.com/${REPO}/master/`;
 const DRY_RUN = process.argv.includes('--dry');
+const ONLY_CARS = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const ONLY_AUTHOR = process.argv.find((a) => a.startsWith('--author='))?.slice('--author='.length).toLowerCase() ?? null;
 
 // ---------------------------------------------------------------------------
 // Umrechnungstabellen (Quelle: Race Element, s. o.)
@@ -77,6 +82,40 @@ const CARS = {
     rearWing: (c) => c,
     splitter: (c) => c,
   },
+  porsche_992_gt3_r: {
+    camberFront: (c) => round(-4 + 0.1 * c, 1),
+    camberRear: (c) => round(-3.5 + 0.1 * c, 1),
+    toe: (c) => round(-0.4 + 0.01 * c, 2),
+    casters: [6.5, 6.7, 6.9, 7.1, 7.3, 7.5, 7.7, 7.8, 8.0, 8.2, 8.4, 8.6, 8.8, 9.0, 9.2, 9.4, 9.6, 9.8, 10.0, 10.2, 10.4, 10.6, 10.8, 11.0, 11.2, 11.4, 11.6, 11.8, 12.0, 12.2, 12.4],
+    brakeBias: (c) => round(43 + 0.2 * c, 1),
+    steeringRatio: (c) => 11 + c,
+    wheelRateF: [100500, 110000, 114000, 119000, 127000, 137000, 141500, 146000, 155000, 173500],
+    wheelRateR: [137000, 149500, 156000, 162000, 174500, 187000, 193000, 199500, 212000, 237000],
+    bumpstopRateF: (c) => 300 + 100 * c,
+    bumpstopRateR: (c) => 300 + 100 * c,
+    rideHeightF: (c) => 53 + c,
+    rideHeightR: (c) => 55 + c,
+    rearWing: (c) => c,
+    splitter: (c) => c,
+  },
+  // Achtung Mustang: Spur mit eigener Basis je Achse, Bremsbalance in 0.3-%-Schritten,
+  // Bumpstops in 50er-Schritten — anders als alle anderen Autos hier.
+  ford_mustang_gt3: {
+    camberFront: (c) => round(-4 + 0.1 * c, 1),
+    camberRear: (c) => round(-3.5 + 0.1 * c, 1),
+    toe: (c, i) => round((i < 2 ? -0.2 : -0.1) + 0.01 * c, 2),
+    casters: [5.3, 5.5, 5.7, 5.9, 6.1, 6.2, 6.4, 6.6, 6.8, 6.9, 7.1, 7.3, 7.5, 7.6, 7.8, 8.0, 8.2, 8.3, 8.5, 8.7, 8.9, 9.0, 9.2, 9.4, 9.6, 9.7, 9.9, 10.1, 10.3, 10.4, 10.6, 10.8, 10.9, 11.1, 11.3, 11.5, 11.6, 11.8, 12.0, 12.1, 12.3],
+    brakeBias: (c) => round(48.5 + 0.3 * c, 1),
+    steeringRatio: (c) => 10 + c,
+    wheelRateF: [105000, 120000, 135000, 150000, 165000, 180000],
+    wheelRateR: [90000, 105000, 120000, 135000, 150000, 165000],
+    bumpstopRateF: (c) => 200 + 50 * c,
+    bumpstopRateR: (c) => 200 + 50 * c,
+    rideHeightF: (c) => 50 + c,
+    rideHeightR: (c) => 50 + c,
+    rearWing: (c) => c,
+    splitter: (c) => c,
+  },
 };
 
 // Repo-Ordner -> Strecken-ID der App (Ordner gibt es teils gross- und kleingeschrieben).
@@ -86,6 +125,21 @@ function trackId(folder) {
   const k = folder.toLowerCase();
   const id = TRACK_MAP[k] ?? k;
   return APP_TRACKS.includes(id) ? id : null;
+}
+
+const LOCAL = process.argv.find((a) => a.startsWith('--local='))?.slice('--local='.length) ?? null;
+
+async function listFiles() {
+  if (LOCAL) {
+    return fs.readdirSync(LOCAL, { recursive: true }).map((p) => ({ path: String(p).split(path.sep).join('/') }));
+  }
+  const tree = await (await fetch(`https://api.github.com/repos/${REPO}/git/trees/master?recursive=1`)).json();
+  if (!tree.tree) throw new Error('GitHub-Tree nicht ladbar: ' + JSON.stringify(tree).slice(0, 200));
+  return tree.tree;
+}
+async function readSetup(p) {
+  if (LOCAL) return JSON.parse(fs.readFileSync(path.join(LOCAL, p), 'utf8'));
+  return (await fetch(RAW + p.split('/').map(encodeURIComponent).join('/'))).json();
 }
 
 const round = (v, d = 0) => Math.round(v * 10 ** d) / 10 ** d;
@@ -98,8 +152,8 @@ const perWheel = (arr, fn) => Object.fromEntries(W.map((w, i) => [w, fn(arr[i], 
 function parseMeta(file) {
   const name = path.basename(file, '.json');
   let m;
-  if ((m = name.match(/^FRI3_.*?_(Q2|Q|RS|R|BASE|LFMLICENSE)(?:_(\d{2})_(\d{2}))?_v([\d.]+)$/i))) {
-    const label = { Q: 'Quali', Q2: 'Quali 2', RS: 'Rennen (stabil)', R: 'Rennen', BASE: 'Basis', LFMLICENSE: 'LFM-Lizenz' }[m[1].toUpperCase()];
+  if ((m = name.match(/^FRI3_.*?_(Q2|Q|RS2|RS|R|BASE|LFMLICENSE)(?:_(\d{2})_(\d{2}))?_v([\d.]+)$/i))) {
+    const label = { Q: 'Quali', Q2: 'Quali 2', RS: 'Rennen (stabil)', RS2: 'Rennen (stabil) 2', R: 'Rennen', BASE: 'Basis', LFMLICENSE: 'LFM-Lizenz' }[m[1].toUpperCase()];
     const air = m[2] ? +m[2] : 20;
     const trk = m[3] ? +m[3] : 25;
     return { author: 'Fri3d0lf', label, air, track: trk, estimated: !m[2], version: m[4], groupKey: name.replace(/_v[\d.]+$/, '') };
@@ -148,7 +202,7 @@ function decode(carId, raw, meta, srcPath, warnings) {
       tyres: { compound, coldPressure: perWheel(bs.tyres.tyrePressure, (c) => GT3_PRESSURE(c, compound)) },
       alignment: {
         camber: perWheel(bs.alignment.camber, (c, i) => (i < 2 ? T.camberFront(c) : T.camberRear(c))),
-        toe: perWheel(bs.alignment.toe, (c) => T.toe(c)),
+        toe: perWheel(bs.alignment.toe, (c, i) => T.toe(c, i)),
         caster: idx(T.casters, bs.alignment.casterLF, 'Caster'),
       },
       electronics: { tc1: bs.electronics.tC1, tc2: bs.electronics.tC2, abs: bs.electronics.abs, ecuMap: bs.electronics.eCUMap + 1 },
@@ -196,18 +250,17 @@ function validate(s, srcPath) {
 
 // ---------------------------------------------------------------------------
 async function main() {
-  const tree = await (await fetch(`https://api.github.com/repos/${REPO}/git/trees/master?recursive=1`)).json();
-  if (!tree.tree) throw new Error('GitHub-Tree nicht ladbar: ' + JSON.stringify(tree).slice(0, 200));
-
   const candidates = [];
-  for (const { path: p } of tree.tree) {
+  for (const { path: p } of await listFiles()) {
     const [car, folder, file] = p.split('/');
     if (!CARS[car] || !file || !file.endsWith('.json')) continue;
+    if (ONLY_CARS.length && !ONLY_CARS.includes(car)) continue;
     if (/_32kg/i.test(file)) continue; // Ballast-Varianten auslassen
     const tid = trackId(folder);
     if (!tid) { console.warn(`? unbekannte Strecke: ${p}`); continue; }
     const meta = parseMeta(file);
     if (!meta) continue; // basic.json u. ae.
+    if (ONLY_AUTHOR && meta.author.toLowerCase() !== ONLY_AUTHOR) continue;
     candidates.push({ car, tid, path: p, meta });
   }
 
@@ -224,7 +277,7 @@ async function main() {
   const warnings = [];
   let written = 0;
   for (const c of picked) {
-    const raw = await (await fetch(RAW + c.path.split('/').map(encodeURIComponent).join('/'))).json();
+    const raw = await readSetup(c.path);
     let setup;
     try {
       setup = decode(c.car, raw, c.meta, c.path, warnings);
