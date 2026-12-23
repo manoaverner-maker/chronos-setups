@@ -1,0 +1,93 @@
+{
+  "carName": "ford_mustang_gt3",
+  "author": "Fri3d0lf",
+  "variant": "Rennen (stabil)",
+  "_source": "Fri3d0lf — importiert aus github.com/Lon3035/ACC_Setups (ford_mustang_gt3/cota/FRI3_MUS_COT_RS_20_25_v1.10.2.json), klick-dekodiert mit Race-Element-Tabellen (github.com/RiddleTime/Race-Element)",
+  "referenceTemp": {
+    "air": 20,
+    "track": 25
+  },
+  "basicSetup": {
+    "tyres": {
+      "compound": "dry",
+      "coldPressure": {
+        "fl": 25.2,
+        "fr": 25.6,
+        "rl": 25.2,
+        "rr": 25.5
+      }
+    },
+    "alignment": {
+      "camber": {
+        "fl": -4,
+        "fr": -4,
+        "rl": -3.5,
+        "rr": -3.5
+      },
+      "toe": {
+        "fl": -0.14,
+        "fr": -0.14,
+        "rl": 0.03,
+        "rr": 0.03
+      },
+      "caster": 12.3
+    },
+    "electronics": {
+      "tc1": 5,
+      "tc2": 0,
+      "abs": 3,
+      "ecuMap": 1
+    },
+    "strategy": {
+      "fuel": 48,
+      "tyreSet": 1,
+      "frontBrakePad": 1,
+      "rearBrakePad": 1
+    }
+  },
+  "advancedSetup": {
+    "mechanicalBalance": {
+      "arbFront": 4,
+      "arbRear": 4,
+      "brakeTorque": 100,
+      "brakeBias": 52.4,
+      "steeringRatio": 13,
+      "preload": 20,
+      "wheelRate": {
+        "front": 120000,
+        "rear": 105000
+      },
+      "bumpstopRate": {
+        "front": 400,
+        "rear": 400
+      },
+      "bumpstopRange": {
+        "front": 20,
+        "rear": 20
+      }
+    },
+    "dampers": {
+      "front": {
+        "bumpSlow": 7,
+        "bumpFast": 5,
+        "reboundSlow": 6,
+        "reboundFast": 8
+      },
+      "rear": {
+        "bumpSlow": 5,
+        "bumpFast": 5,
+        "reboundSlow": 6,
+        "reboundFast": 10
+      }
+    },
+    "aeroBalance": {
+      "rideHeightFront": 50,
+      "rideHeightRear": 63,
+      "rearWing": 8,
+      "diffusor": 0,
+      "brakeDuctFront": 4,
+      "brakeDuctRear": 3
+    }
+  },
+  "track": "cota"
+}

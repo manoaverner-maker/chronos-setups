@@ -95,7 +95,7 @@ export default function SetupDetail() {
         {!noSetup && <SetupActions data={data} />}
       </div>
 
-      <TrackHero track={trackInfo}>
+      <TrackHero track={trackInfo} car={carInfo}>
         {!noSetup && (
           <div className="flex flex-col gap-2.5">
             {/* Wer das Setup gebaut hat — gehoert zum Kopf, nicht in eine Randnotiz. */}

@@ -1,0 +1,93 @@
+{
+  "carName": "porsche_992_gt3_r",
+  "author": "Fri3d0lf",
+  "variant": "Rennen (stabil)",
+  "_source": "Fri3d0lf — importiert aus github.com/Lon3035/ACC_Setups (porsche_992_gt3_r/Barcelona/FRI3_992_BAR_RS_20_25_v1.9.5.json), klick-dekodiert mit Race-Element-Tabellen (github.com/RiddleTime/Race-Element)",
+  "referenceTemp": {
+    "air": 20,
+    "track": 25
+  },
+  "basicSetup": {
+    "tyres": {
+      "compound": "dry",
+      "coldPressure": {
+        "fl": 25.1,
+        "fr": 26.5,
+        "rl": 24.3,
+        "rr": 25.4
+      }
+    },
+    "alignment": {
+      "camber": {
+        "fl": -3.8,
+        "fr": -3.8,
+        "rl": -3.5,
+        "rr": -3.5
+      },
+      "toe": {
+        "fl": -0.16,
+        "fr": -0.16,
+        "rl": 0.14,
+        "rr": 0.14
+      },
+      "caster": 12.4
+    },
+    "electronics": {
+      "tc1": 5,
+      "tc2": 0,
+      "abs": 3,
+      "ecuMap": 8
+    },
+    "strategy": {
+      "fuel": 48,
+      "tyreSet": 1,
+      "frontBrakePad": 1,
+      "rearBrakePad": 1
+    }
+  },
+  "advancedSetup": {
+    "mechanicalBalance": {
+      "arbFront": 4,
+      "arbRear": 3,
+      "brakeTorque": 100,
+      "brakeBias": 48.6,
+      "steeringRatio": 16,
+      "preload": 180,
+      "wheelRate": {
+        "front": 137000,
+        "rear": 174500
+      },
+      "bumpstopRate": {
+        "front": 1400,
+        "rear": 1400
+      },
+      "bumpstopRange": {
+        "front": 10,
+        "rear": 18
+      }
+    },
+    "dampers": {
+      "front": {
+        "bumpSlow": 10,
+        "bumpFast": 6,
+        "reboundSlow": 8,
+        "reboundFast": 8
+      },
+      "rear": {
+        "bumpSlow": 10,
+        "bumpFast": 4,
+        "reboundSlow": 10,
+        "reboundFast": 8
+      }
+    },
+    "aeroBalance": {
+      "rideHeightFront": 53,
+      "rideHeightRear": 63,
+      "rearWing": 12,
+      "diffusor": 0,
+      "brakeDuctFront": 3,
+      "brakeDuctRear": 3
+    }
+  },
+  "track": "barcelona"
+}

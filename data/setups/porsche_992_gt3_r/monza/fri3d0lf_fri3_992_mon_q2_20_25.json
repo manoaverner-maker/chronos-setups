@@ -1,0 +1,93 @@
+{
+  "carName": "porsche_992_gt3_r",
+  "author": "Fri3d0lf",
+  "variant": "Quali 2",
+  "_source": "Fri3d0lf — importiert aus github.com/Lon3035/ACC_Setups (porsche_992_gt3_r/monza/FRI3_992_MON_Q2_20_25_v1.9.4.json), klick-dekodiert mit Race-Element-Tabellen (github.com/RiddleTime/Race-Element)",
+  "referenceTemp": {
+    "air": 20,
+    "track": 25
+  },
+  "basicSetup": {
+    "tyres": {
+      "compound": "dry",
+      "coldPressure": {
+        "fl": 26,
+        "fr": 27.2,
+        "rl": 25.3,
+        "rr": 25.9
+      }
+    },
+    "alignment": {
+      "camber": {
+        "fl": -3.8,
+        "fr": -3.8,
+        "rl": -3.5,
+        "rr": -3.5
+      },
+      "toe": {
+        "fl": -0.04,
+        "fr": -0.04,
+        "rl": 0.1,
+        "rr": 0.1
+      },
+      "caster": 12.4
+    },
+    "electronics": {
+      "tc1": 4,
+      "tc2": 0,
+      "abs": 3,
+      "ecuMap": 8
+    },
+    "strategy": {
+      "fuel": 13,
+      "tyreSet": 1,
+      "frontBrakePad": 1,
+      "rearBrakePad": 1
+    }
+  },
+  "advancedSetup": {
+    "mechanicalBalance": {
+      "arbFront": 5,
+      "arbRear": 1,
+      "brakeTorque": 100,
+      "brakeBias": 49,
+      "steeringRatio": 15,
+      "preload": 140,
+      "wheelRate": {
+        "front": 127000,
+        "rear": 149500
+      },
+      "bumpstopRate": {
+        "front": 1200,
+        "rear": 1400
+      },
+      "bumpstopRange": {
+        "front": 1,
+        "rear": 22
+      }
+    },
+    "dampers": {
+      "front": {
+        "bumpSlow": 9,
+        "bumpFast": 5,
+        "reboundSlow": 8,
+        "reboundFast": 7
+      },
+      "rear": {
+        "bumpSlow": 7,
+        "bumpFast": 3,
+        "reboundSlow": 6,
+        "reboundFast": 8
+      }
+    },
+    "aeroBalance": {
+      "rideHeightFront": 57,
+      "rideHeightRear": 55,
+      "rearWing": 2,
+      "diffusor": 0,
+      "brakeDuctFront": 3,
+      "brakeDuctRear": 2
+    }
+  },
+  "track": "monza"
+}

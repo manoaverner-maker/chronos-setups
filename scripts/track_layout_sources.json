@@ -1,0 +1,30 @@
+{
+  "_comment": "Quellen fuer import_track_layouts.mjs. rel = OSM-Relation der in ACC gefahrenen Variante, bbox = Kartenausschnitt [Sued, West, Nord, Ost], falls es keine passende Relation gibt. start = Start/Ziel [lat, lon] aus OSM bzw. github.com/bacinger/f1-circuits (MIT). cw = im Uhrzeigersinn. wege = zusaetzliche OSM-Wege. ohne = OSM-Wege, die nicht zur Strecke gehoeren. km = Laenge der kartierten Variante, falls abweichend.",
+  "tracks": {
+    "imola": {"rel":[9291096],"start":[44.344056,11.716701],"cw":false},
+    "kyalami": {"bbox":[-26.005,28.06,-25.985,28.08],"start":[-25.998779,28.069921],"cw":false},
+    "spa": {"rel":[284560],"start":[50.444251,5.96502],"cw":true},
+    "valencia": {"bbox":[39.475,-0.64,39.495,-0.615],"cw":false,"start":[39.48341,-0.63129],"ohne":[51765216,1336518435,1336518436]},
+    "barcelona": {"rel":[2049529],"wege":[1057826347,967275593],"ohne":[178416733,178416729,33742214],"start":[41.570034,2.261221],"cw":true},
+    "red_bull_ring": {"rel":[5309181],"ohne":[1077423714,823820476],"start":[47.220023,14.765119],"cw":true},
+    "laguna_seca": {"bbox":[36.578,-121.762,36.598,-121.744],"cw":false,"start":[36.5864582,-121.7566371]},
+    "donington": {"rel":[51165],"cw":true,"start":[52.8298391,-1.3795431]},
+    "mount_panorama": {"rel":[6942508],"cw":false,"start":[-33.4395,149.559]},
+    "monza": {"rel":[284565],"start":[45.618975,9.281223],"cw":true},
+    "zolder": {"rel":[6006460],"cw":true,"start":[50.9888208,5.2551881]},
+    "brands_hatch": {"rel":[7218462],"cw":true,"start":[51.3602384,0.260075]},
+    "silverstone": {"rel":[51160],"start":[52.07879,-1.015349],"cw":true},
+    "paul_ricard": {"rel":[13545643],"start":[43.251187,5.7930593],"cw":true},
+    "misano": {"rel":[8671383],"cw":true,"start":[43.9621766,12.6842075]},
+    "hungaroring": {"rel":[284557],"start":[47.58026,19.245888],"cw":true},
+    "zandvoort": {"rel":[13545573],"start":[52.388408,4.540491],"cw":true},
+    "suzuka": {"rel":[284570],"start":[34.843344,136.540283],"cw":true},
+    "snetterton": {"rel":[7282345],"cw":true,"start":[52.4633911,0.9448254]},
+    "oulton_park": {"rel":[11249453],"cw":true,"start":[53.180018,-2.612807]},
+    "watkins_glen": {"rel":[4872324],"start":[42.341046,-76.928835],"cw":true},
+    "cota": {"rel":[6537729],"start":[30.13176,-97.639651],"cw":false},
+    "indianapolis": {"rel":[16430472],"start":[39.793155,-86.238851],"cw":true},
+    "nbr_gp": {"rel":[38567],"start":[50.335537,6.947632],"cw":true},
+    "nbr_24h": {"bbox":[50.315,6.905,50.39,7.015],"start":[50.335537,6.947632],"cw":true}
+  }
+}

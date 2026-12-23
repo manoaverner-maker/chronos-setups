@@ -1,16 +1,21 @@
-// Holt echte Streckenverläufe aus OpenStreetMap (Overpass-API) und schreibt sie als
-// normierte SVG-Pfade in data/config/tracks.json.
+// Holt echte Streckenverläufe aus OpenStreetMap und schreibt sie als normierte
+// SVG-Pfade in data/config/tracks.json.
 //
-// OSM liefert eine Strecke als viele kurze Wege (je Kurve/Abschnitt ein "way").
-// Das Skript verkettet sie an gemeinsamen Endpunkten zu einem Rundkurs, projiziert
-// die Koordinaten (Mercator, breitengrad-korrigiert) und normiert auf 0..100.
+// Jeder Pfad ist EINE geschlossene Runde, beginnt an Start/Ziel und laeuft in
+// Fahrtrichtung — die App zeichnet ihn animiert nach und setzt den Marker auf den
+// ersten Punkt.
+//
+// Vorgehen: OSM fuehrt die Kurse als "circuit"-Relationen. Aus deren Wegen wird ein
+// Netz gebaut (Knoten = alle Kreuzungen, auch mitten im Weg) und darin die Runde
+// gesucht, deren Laenge zur bekannten Streckenlaenge passt. Passt keine auf 2 %,
+// bricht das Skript fuer die Strecke ab, statt eine falsche Variante zu schreiben.
 //
 // Lizenz: Kartendaten © OpenStreetMap-Mitwirkende, ODbL — im Footer der App genannt.
 //
-// Aufruf:  node scripts/import_track_layouts.mjs            (nur fehlende/stilisierte)
-//          node scripts/import_track_layouts.mjs --all       (auch vorhandene neu holen)
-//          node scripts/import_track_layouts.mjs --dry       (nichts schreiben)
-//          node scripts/import_track_layouts.mjs zolder cota (nur diese Strecken)
+// Aufruf:  node scripts/import_track_layouts.mjs            (alle Strecken)
+//          node scripts/import_track_layouts.mjs --dry      (nichts schreiben)
+//          node scripts/import_track_layouts.mjs suzuka spa (nur diese)
+//          … --cache=/pfad                                  (OSM-Antworten zwischenspeichern)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,254 +24,201 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TRACKS_JSON = path.resolve(__dirname, '../data/config/tracks.json');
 const args = process.argv.slice(2);
 const DRY = args.includes('--dry');
-const ALL = args.includes('--all');
+const CACHE = args.find((a) => a.startsWith('--cache='))?.slice(8) ?? null;
 const ONLY = args.filter((a) => !a.startsWith('--'));
 
-const SERVERS = [
-  'https://overpass.kumi.systems/api/interpreter',
-  'https://overpass-api.de/api/interpreter',
-  'https://overpass.osm.jp/api/interpreter',
-];
+// bbox: Sued, West, Nord, Ost. rel: OSM-Relation(en) der in ACC gefahrenen Variante.
+// start: Start/Ziel [lat, lon]. cw: Fahrtrichtung im Uhrzeigersinn?
+// ohne: OSM-Wege, die nicht zur Strecke gehoeren (z. B. Zufahrten).
+// wege: einzelne OSM-Wege zusaetzlich zur Relation (Barcelona: La Caixa vor dem Umbau 2021).
+// km: Laenge der in OSM kartierten Variante, falls sie von lengthKm abweicht.
+const TRACKS = JSON.parse(fs.readFileSync(path.join(__dirname, 'track_layout_sources.json'), 'utf8')).tracks;
 
-// Suchbereiche je Strecke (Süd,West,Nord,Ost) + optionaler Namensfilter, wo mehrere
-// Kurse dicht beieinander liegen (z. B. Nordschleife vs. GP-Strecke).
-const AREAS = {
-  imola: { bbox: [44.335, 11.706, 44.352, 11.732] },
-  kyalami: { bbox: [-26.005, 28.060, -25.985, 28.080] },
-  spa: { bbox: [50.421, 5.955, 50.450, 5.985] },
-  valencia: { bbox: [39.450, -0.640, 39.475, -0.610] },
-  barcelona: { bbox: [41.560, 2.250, 41.578, 2.268] },
-  red_bull_ring: { bbox: [47.212, 14.756, 47.228, 14.775] },
-  laguna_seca: { bbox: [36.578, -121.762, 36.598, -121.744] },
-  donington: { bbox: [52.822, -1.386, 52.836, -1.366] },
-  mount_panorama: { bbox: [-33.460, 149.545, -33.435, 149.575] },
-  monza: { bbox: [45.607, 9.275, 45.632, 9.298] },
-  zolder: { bbox: [50.985, 5.246, 51.000, 5.272] },
-  brands_hatch: { bbox: [51.352, 0.255, 51.367, 0.272] },
-  silverstone: { bbox: [52.062, -1.032, 52.083, -1.006] },
-  paul_ricard: { bbox: [43.245, 5.780, 43.259, 5.805] },
-  misano: { bbox: [43.955, 12.680, 43.968, 12.700] },
-  hungaroring: { bbox: [47.575, 19.240, 47.588, 19.260] },
-  zandvoort: { bbox: [52.383, 4.535, 52.396, 4.552] },
-  suzuka: { bbox: [34.836, 136.523, 34.855, 136.549] },
-  snetterton: { bbox: [52.455, 0.940, 52.472, 0.965] },
-  oulton_park: { bbox: [53.174, -2.622, 53.190, -2.600] },
-  watkins_glen: { bbox: [42.330, -76.935, 42.348, -76.912] },
-  cota: { bbox: [30.126, -97.646, 30.145, -97.625] },
-  indianapolis: { bbox: [39.784, -86.245, 39.801, -86.226] },
-  nbr_gp: { bbox: [50.325, 6.925, 50.350, 6.962] }, // weiter gefasst: Teile der GP-Strecke lagen ausserhalb
-  nbr_24h: { bbox: [50.325, 6.925, 50.390, 7.010] },
-};
-
+const API = 'https://api.openstreetmap.org/api/0.6';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function overpass(query) {
-  let lastErr;
-  for (const server of SERVERS) {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const res = await fetch(server, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'chronos-setups/1.0' },
-          body: new URLSearchParams({ data: query }),
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return await res.json();
-      } catch (e) {
-        lastErr = `${server}: ${e.message}`;
-        await wait(2000 * (attempt + 1));
+async function getJson(url) {
+  let last;
+  for (let i = 0; i < 4; i++) {
+    const res = await fetch(url, { headers: { 'User-Agent': 'track-layout-import/2.0' } }).catch((e) => ({ ok: false, status: e.message }));
+    if (res.ok) return res.json();
+    last = res.status;
+    if (res.status === 400 || res.status === 404) break;
+    await wait(2000 * 2 ** i);
+  }
+  throw new Error(`OSM antwortet mit ${last}`);
+}
+
+// Alle raceway-Wege im Kartenausschnitt; zu grosse Ausschnitte werden geviertelt.
+async function fetchBox([s, w, n, e], tiefe = 0) {
+  try {
+    return (await getJson(`${API}/map.json?bbox=${w},${s},${e},${n}`)).elements;
+  } catch (err) {
+    if (!/400/.test(err.message) || tiefe > 3) throw err;
+    const a = (s + n) / 2, b = (w + e) / 2;
+    const teile = [];
+    for (const q of [[s, w, a, b], [s, b, a, e], [a, w, n, b], [a, b, n, e]]) teile.push(...await fetchBox(q, tiefe + 1));
+    return teile;
+  }
+}
+
+async function load(id, spec) {
+  const file = CACHE && path.join(CACHE, `${id}.v2.json`);
+  if (file && fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, 'utf8'));
+  let el;
+  if (spec.rel) {
+    el = [];
+    for (const r of spec.rel) el.push(...(await getJson(`${API}/relation/${r}/full.json`)).elements);
+    for (const w of spec.wege ?? []) el.push(...(await getJson(`${API}/way/${w}/full.json`)).elements);
+  } else {
+    el = await fetchBox(spec.bbox);
+  }
+  const byKey = new Map(el.map((x) => [x.type + x.id, x]));
+  const pit = new Set([...byKey.values()].filter((x) => x.type === 'relation')
+    .flatMap((r) => r.members.filter((m) => /pit/i.test(m.role)).map((m) => m.ref)));
+  const ways = [...byKey.values()].filter((x) => x.type === 'way' && x.nodes.length > 1 && !pit.has(x.id) && !(spec.ohne ?? []).includes(x.id)
+    && x.tags?.area !== 'yes' && !/pit.?lane|boxengasse|karting|rallycross/i.test(`${x.tags?.name ?? ''} ${x.tags?.raceway ?? ''} ${x.tags?.service ?? ''}`)
+    && (spec.rel || x.tags?.highway === 'raceway'));
+  const nodes = {};
+  for (const wy of ways) for (const k of wy.nodes) { const q = byKey.get('node' + k); if (q) nodes[k] = [q.lat, q.lon]; }
+  const out = { ways: ways.map((x) => ({ id: x.id, nodes: x.nodes, name: x.tags?.name ?? '' })), nodes };
+  if (file) { fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(file, JSON.stringify(out)); }
+  return out;
+}
+
+const rad = (d) => (d * Math.PI) / 180;
+function dist([la1, lo1], [la2, lo2]) {
+  const h = Math.sin(rad(la2 - la1) / 2) ** 2 + Math.cos(rad(la1)) * Math.cos(rad(la2)) * Math.sin(rad(lo2 - lo1) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+const laenge = (pts) => pts.slice(1).reduce((s, p, i) => s + dist(pts[i], p), 0);
+function peilung([la1, lo1], [la2, lo2]) {
+  return (Math.atan2((lo2 - lo1) * Math.cos(rad((la1 + la2) / 2)), la2 - la1) * 180) / Math.PI;
+}
+const winkel = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+
+// Wege an allen Kreuzungen auftrennen -> Kanten zwischen Knoten.
+function kanten({ ways, nodes }) {
+  const zahl = new Map();
+  for (const w of ways) w.nodes.forEach((n, i) => zahl.set(n, (zahl.get(n) ?? 0) + (i === 0 || i === w.nodes.length - 1 ? 2 : 1)));
+  const out = [], gesehen = new Set();
+  for (const w of ways) {
+    let seg = [w.nodes[0]];
+    for (let i = 1; i < w.nodes.length; i++) {
+      seg.push(w.nodes[i]);
+      if (zahl.get(w.nodes[i]) > 1 || i === w.nodes.length - 1) {
+        const key = [seg.join(), seg.slice().reverse().join()].sort()[0];
+        const pts = seg.map((n) => nodes[n]).filter(Boolean);
+        if (!gesehen.has(key) && pts.length > 1) out.push({ a: seg[0], b: seg.at(-1), pts, km: laenge(pts) });
+        gesehen.add(key);
+        seg = [w.nodes[i]];
       }
     }
   }
-  throw new Error(lastErr);
+  return out;
 }
 
-// Aus den OSM-Wegstuecken die Rennstrecke rekonstruieren.
-//
-// Eine Strecke besteht aus vielen kurzen "ways", die sich an Knoten treffen. An
-// Kreuzungen (Boxengassenein-/ausfahrt, Verbindung zur Nordschleife, kuerzere
-// Varianten wie Snetterton 200) ist nicht eindeutig, wie es weitergeht. Blindes
-// Anhaengen fuehrt dort in Sackgassen — deshalb wird an jedem Knoten der Weg
-// gewaehlt, der die Fahrtrichtung am wenigsten aendert (geradeaus weiter), so wie
-// ein Auto der Ideallinie folgt. Zusaetzlich entscheidet die bekannte Streckenlaenge,
-// welche der gefundenen Runden die richtige ist.
-const keyOf = (p) => `${p.lat.toFixed(6)},${p.lon.toFixed(6)}`;
-
-function laengeKm(punkte) {
-  let km = 0;
-  for (let i = 1; i < punkte.length; i++) {
-    const a = punkte[i - 1], b = punkte[i];
-    const dLat = ((b.lat - a.lat) * Math.PI) / 180;
-    const dLon = ((b.lon - a.lon) * Math.PI) / 180;
-    const la = (a.lat * Math.PI) / 180, lb = (b.lat * Math.PI) / 180;
-    const h = Math.sin(dLat / 2) ** 2 + Math.cos(la) * Math.cos(lb) * Math.sin(dLon / 2) ** 2;
-    km += 6371 * 2 * Math.asin(Math.sqrt(h));
+// Runde suchen: Tiefensuche ab der Kante, die Start/Ziel am naechsten liegt.
+function sucheRunde(ks, start, soll) {
+  const an = new Map();
+  ks.forEach((k, i) => { for (const n of [k.a, k.b]) (an.get(n) ?? an.set(n, []).get(n)).push(i); });
+  const naehe = (k) => Math.min(...k.pts.map((p) => dist(p, start)), ...k.pts.slice(1).map((p, i) => abstandSegment(start, k.pts[i], p)));
+  const erste = ks.map((k, i) => [naehe(k), i]).sort((x, y) => x[0] - y[0]).slice(0, 4);
+  let beste = null, schritte = 0;
+  for (const [, i0] of erste) {
+    const k0 = ks[i0];
+    if (k0.a === k0.b) { pruefe(k0.pts, k0.km); continue; }
+    schritte = 0;
+    (function weiter(pts, hier, km, kn, benutzt) {
+      if (schritte++ > 400000 || km > soll * 1.05) return;
+      if (hier === k0.a) { pruefe(pts, km); return; }
+      const rein = peilung(pts.at(-2), pts.at(-1));
+      const opt = an.get(hier).filter((i) => !benutzt.has(i)).map((i) => {
+        const k = ks[i], vor = k.a === hier;
+        const p = vor ? k.pts : k.pts.slice().reverse();
+        return { i, p, ziel: vor ? k.b : k.a, km: k.km, abw: winkel(rein, peilung(p[0], p[1])) };
+      }).filter((o) => o.abw < 110 && !kn.has(o.ziel)).sort((x, y) => x.abw - y.abw);
+      for (const o of opt) {
+        benutzt.add(o.i); if (o.ziel !== k0.a) kn.add(o.ziel);
+        weiter(pts.concat(o.p.slice(1)), o.ziel, km + o.km, kn, benutzt);
+        benutzt.delete(o.i); kn.delete(o.ziel);
+      }
+    })(k0.pts.slice(), k0.b, k0.km, new Set([k0.b]), new Set([i0]));
+    if (beste && Math.abs(beste.km - soll) < soll * 0.02) break;
   }
-  return km;
+  return beste;
+  function pruefe(pts, km) { if (!beste || Math.abs(km - soll) < Math.abs(beste.km - soll)) beste = { pts: pts.slice(), km }; }
 }
 
-// Kompassrichtung von a nach b in Grad.
-function peilung(a, b) {
-  const la = (a.lat * Math.PI) / 180, lb = (b.lat * Math.PI) / 180;
-  const dLon = ((b.lon - a.lon) * Math.PI) / 180;
-  const y = Math.sin(dLon) * Math.cos(lb);
-  const x = Math.cos(la) * Math.sin(lb) - Math.sin(la) * Math.cos(lb) * Math.cos(dLon);
-  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+// Lokale Projektion in km um einen Bezugspunkt.
+const proj = ([la, lo], [la0, lo0]) => [rad(lo - lo0) * 6371 * Math.cos(rad(la0)), rad(la - la0) * 6371];
+function fusspunkt(p, a, b) {
+  const [bx, by] = proj(b, a), [px, py] = proj(p, a);
+  const t = Math.max(0, Math.min(1, (px * bx + py * by) / (bx * bx + by * by || 1)));
+  return { t, d: Math.hypot(px - t * bx, py - t * by) };
 }
-const winkelDiff = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+function abstandSegment(p, a, b) { return fusspunkt(p, a, b).d; }
 
-// Rundensuche ab einem Startsegment.
-//
-// An Kreuzungen reicht "moeglichst geradeaus" nicht: Nuerburgring GP und die kuerzere
-// Sprintstrecke teilen sich Streckenteile, ebenso Snetterton 300/200/100 und der
-// Indianapolis-Roadcourse mit dem Oval. Geradeaus fuehrt dort systematisch auf die
-// falsche (kuerzere) Variante. Darum werden an jeder Kreuzung ALLE Fortsetzungen
-// verfolgt (Tiefensuche) und am Ende die geschlossene Runde genommen, deren Laenge
-// am besten zur bekannten Streckenlaenge passt. Begrenzungen verhindern, dass die
-// Suche im Streckennetz (z. B. Nordschleife) ausufert.
-function sucheRunden(segmente, knoten, startIdx, rueckwaerts, sollKm) {
-  const maxKm = sollKm ? sollKm * 1.35 : Infinity;
-  const treffer = [];
-  let schritte = 0;
-  const MAX_SCHRITTE = 40000;
-
-  const start = rueckwaerts ? segmente[startIdx].slice().reverse() : segmente[startIdx].slice();
-  const startKnoten = keyOf(start[0]);
-
-  (function weiter(punkte, benutzt, km) {
-    if (schritte++ > MAX_SCHRITTE || treffer.length > 40) return;
-    const ende = punkte[punkte.length - 1];
-    const hier = keyOf(ende);
-
-    if (punkte.length > 1 && hier === startKnoten) {
-      treffer.push({ punkte: punkte.slice(), geschlossen: true, km });
-      return;
-    }
-    if (km > maxKm) return;
-
-    const vorher = punkte[punkte.length - 2] ?? punkte[0];
-    const einfahrt = peilung(vorher, ende);
-
-    // Fortsetzungen nach Kurvigkeit sortieren: geradeaus zuerst, aber alle probieren.
-    const optionen = (knoten.get(hier) ?? [])
-      .filter((k) => !benutzt.has(k.idx))
-      .map((k) => {
-        const seg = segmente[k.idx];
-        const gedreht = k.amEnde ? seg.slice().reverse() : seg.slice();
-        return { idx: k.idx, punkte: gedreht, abw: winkelDiff(einfahrt, peilung(gedreht[0], gedreht[1])) };
-      })
-      .filter((o) => o.abw <= 120) // ueber 120 Grad waere eine Kehrtwende
-      .sort((a, b) => a.abw - b.abw);
-
-    for (const o of optionen) {
-      benutzt.add(o.idx);
-      weiter(punkte.concat(o.punkte.slice(1)), benutzt, km + laengeKm(o.punkte));
-      benutzt.delete(o.idx);
-    }
-  })(start, new Set([startIdx]), laengeKm(start));
-
-  return treffer;
+// Runde so drehen, dass sie an Start/Ziel beginnt, und in Fahrtrichtung bringen.
+function ausrichten(pts, start, cw) {
+  let r = pts.slice(0, -1);
+  // Flaechenvorzeichen (lat nach oben): negativ = im Uhrzeigersinn.
+  const flaeche = r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[1] * q[0] - q[1] * p[0]; }, 0);
+  if ((flaeche < 0) !== cw) r.reverse();
+  let best = { d: Infinity };
+  r.forEach((p, i) => { const q = r[(i + 1) % r.length]; const f = fusspunkt(start, p, q); if (f.d < best.d) best = { ...f, i, p, q }; });
+  const s0 = [best.p[0] + (best.q[0] - best.p[0]) * best.t, best.p[1] + (best.q[1] - best.p[1]) * best.t];
+  return { pts: [s0, ...r.slice(best.i + 1), ...r.slice(0, best.i + 1)], versatz: best.d };
 }
 
-function chain(ways, sollKm) {
-  const segmente = ways.map((w) => w.geometry).filter((g) => g && g.length > 1);
-  if (!segmente.length) return [];
-
-  const knoten = new Map();
-  segmente.forEach((seg, idx) => {
-    for (const [punkt, amEnde] of [[seg[0], false], [seg[seg.length - 1], true]]) {
-      const k = keyOf(punkt);
-      if (!knoten.has(k)) knoten.set(k, []);
-      knoten.get(k).push({ idx, amEnde });
-    }
-  });
-
-  const alle = [];
-  for (let i = 0; i < segmente.length; i++) {
-    for (const rueckwaerts of [false, true]) {
-      alle.push(...sucheRunden(segmente, knoten, i, rueckwaerts, sollKm));
-      // Sobald eine Runde sehr genau passt, ist die Suche fertig.
-      if (sollKm && alle.some((k) => Math.abs(k.km - sollKm) < sollKm * 0.03)) break;
-    }
-    if (sollKm && alle.some((k) => Math.abs(k.km - sollKm) < sollKm * 0.03)) break;
+// Douglas-Peucker: haelt das JSON klein, ohne sichtbaren Unterschied (Toleranz in SVG-Einheiten).
+function vereinfachen(p, tol) {
+  if (p.length < 3) return p;
+  const [a, b] = [p[0], p.at(-1)];
+  let max = 0, idx = 0;
+  for (let i = 1; i < p.length - 1; i++) {
+    const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+    const t = Math.max(0, Math.min(1, ((p[i][0] - a[0]) * dx + (p[i][1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+    const d = Math.hypot(p[i][0] - a[0] - t * dx, p[i][1] - a[1] - t * dy);
+    if (d > max) { max = d; idx = i; }
   }
-
-  if (!alle.length) return [];
-  const abweichung = (k) => (sollKm ? Math.abs(k.km - sollKm) : -k.punkte.length);
-  alle.sort((a, b) => abweichung(a) - abweichung(b));
-  const beste = alle[0];
-  beste.punkte._km = beste.km;
-  return beste.punkte;
+  return max <= tol ? [a, b] : [...vereinfachen(p.slice(0, idx + 1), tol).slice(0, -1), ...vereinfachen(p.slice(idx), tol)];
 }
 
-// Geographische Laenge/Breite -> normierte SVG-Koordinaten (0..100, Seitenverhaeltnis erhalten).
-function toSvgPath(points) {
-  const latMid = points.reduce((s, p) => s + p.lat, 0) / points.length;
-  const kx = Math.cos((latMid * Math.PI) / 180); // Laengengrade schrumpfen polwaerts
-  const xs = points.map((p) => p.lon * kx);
-  const ys = points.map((p) => -p.lat); // SVG-Y zeigt nach unten
-  const minX = Math.min(...xs), maxX = Math.max(...xs);
-  const minY = Math.min(...ys), maxY = Math.max(...ys);
-  const span = Math.max(maxX - minX, maxY - minY) || 1;
-  // Zentriert, damit schmale Strecken nicht an einer Kante kleben.
-  const offX = (span - (maxX - minX)) / 2;
-  const offY = (span - (maxY - minY)) / 2;
-  const round = (v) => Math.round(v * 10) / 10;
-
-  const coords = xs.map((x, i) => [
-    round(((x - minX + offX) / span) * 100),
-    round(((ys[i] - minY + offY) / span) * 100),
-  ]);
-  // Aufeinanderfolgende identische Punkte (nach Rundung) entfernen.
-  const dedup = coords.filter(([x, y], i) => i === 0 || x !== coords[i - 1][0] || y !== coords[i - 1][1]);
-  const [sx, sy] = dedup[0];
-  const rest = dedup.slice(1).map(([x, y]) => `L${x} ${y}`).join('');
-  const closed = dedup.length > 2 && Math.hypot(dedup[0][0] - dedup.at(-1)[0], dedup[0][1] - dedup.at(-1)[1]) < 6;
-  return { path: `M${sx} ${sy}${rest}${closed ? 'Z' : ''}`, points: dedup.length, closed };
+// lat/lon -> 0..100, Seitenverhaeltnis erhalten, zentriert, Norden oben.
+function toSvg(pts) {
+  const xy = pts.map((p) => proj(p, pts[0])).map(([x, y]) => [x, -y]);
+  const [xs, ys] = [xy.map((p) => p[0]), xy.map((p) => p[1])];
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const span = Math.max(x1 - x0, y1 - y0);
+  const q = xy.map(([x, y]) => [((x - x0 + (span - x1 + x0) / 2) / span) * 100, ((y - y0 + (span - y1 + y0) / 2) / span) * 100]);
+  const v = vereinfachen(q, 0.08).map((p) => p.map((n) => Math.round(n * 100) / 100));
+  return { n: v.length, svg: 'M' + v.map((p) => p.join(' ')).join('L') + 'Z' };
 }
 
 async function main() {
   const doc = JSON.parse(fs.readFileSync(TRACKS_JSON, 'utf8'));
-  const targets = doc.tracks.filter((t) => {
-    if (ONLY.length) return ONLY.includes(t.id);
-    if (ALL) return !!AREAS[t.id];
-    const l = t.layout ?? {};
-    return AREAS[t.id] && (!l.svg || l.status === 'placeholder');
-  });
-
-  console.log(`${targets.length} Strecken zu holen${DRY ? ' (Testlauf)' : ''}\n`);
-  const failed = [];
-
-  for (const t of targets) {
-    const { bbox } = AREAS[t.id];
-    const q = `[out:json][timeout:90];way["highway"="raceway"](${bbox.join(',')});out geom;`;
+  let fehler = 0;
+  for (const t of doc.tracks) {
+    const spec = TRACKS[t.id];
+    if (!spec || (ONLY.length && !ONLY.includes(t.id))) continue;
     try {
-      const data = await overpass(q);
-      const ways = (data.elements ?? []).filter((e) => e.type === 'way' && e.geometry?.length > 1
-        && e.tags?.area !== 'yes' && !/pit|paddock|karting/i.test(e.tags?.name ?? ''));
-      if (!ways.length) throw new Error('keine raceway-Wege gefunden');
-      const points = chain(ways, t.lengthKm);
-      if (points.length < 20) throw new Error(`Kette zu kurz (${points.length} Punkte)`);
-      const { path: svg, points: n, closed } = toSvgPath(points);
-      const istKm = points._km ?? 0;
-      const passt = t.lengthKm ? Math.abs(istKm - t.lengthKm) <= 0.35 : true;
-      console.log(`${t.id.padEnd(16)} ${String(n).padStart(4)} Punkte  ${istKm.toFixed(2)}/${t.lengthKm ?? '?'} km  `
-        + `${closed ? 'geschlossen' : 'OFFEN'}  ${passt ? 'Laenge passt' : 'LAENGE WEICHT AB'}`);
-      if (!DRY) {
-        t.layout = { svg, viewBox: '0 0 100 100', status: 'osm', source: 'OpenStreetMap (ODbL)' };
-      }
+      const soll = spec.km ?? t.lengthKm;
+      const runde = sucheRunde(kanten(await load(t.id, spec)), spec.start, soll);
+      if (!runde) throw new Error('keine geschlossene Runde gefunden');
+      const abw = (runde.km / soll - 1) * 100;
+      if (Math.abs(abw) > 2) throw new Error(`Laenge ${runde.km.toFixed(3)} statt ${soll} km`);
+      const { pts, versatz } = ausrichten(runde.pts, spec.start, spec.cw);
+      const { svg, n } = toSvg(pts);
+      console.log(`${t.id.padEnd(16)} ${runde.km.toFixed(3)} / ${soll} km (${abw >= 0 ? '+' : ''}${abw.toFixed(1)} %)  ${n} Punkte  Start ${(versatz * 1000).toFixed(0)} m neben Linie`);
+      t.layout = { status: 'osm', svg, viewBox: '0 0 100 100', source: 'OpenStreetMap (ODbL)' };
     } catch (e) {
+      fehler++;
       console.log(`${t.id.padEnd(16)} FEHLER: ${e.message}`);
-      failed.push(t.id);
     }
-    await wait(1200); // hoeflich zum kostenlosen Overpass-Dienst
   }
-
-  if (!DRY) {
-    fs.writeFileSync(TRACKS_JSON, JSON.stringify(doc, null, 2) + '\n');
-    console.log(`\ntracks.json aktualisiert.`);
-  }
-  if (failed.length) console.log(`Nicht geholt: ${failed.join(', ')}`);
+  if (!DRY) fs.writeFileSync(TRACKS_JSON, JSON.stringify(doc, null, 2) + '\n');
+  if (fehler) { console.log(`${fehler} Strecke(n) unveraendert gelassen.`); process.exitCode = 1; }
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });
