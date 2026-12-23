@@ -1,5 +1,5 @@
 {
-  "_comment": "Strecken-Stammdaten. lengthKm = Laenge in ACC (Abgleich: Race Element, TrackData; Imola nach offizieller Laenge). layout.svg = eine geschlossene Runde ab Start/Ziel in Fahrtrichtung, viewBox 0 0 100 100, erzeugt aus OpenStreetMap mit scripts/import_track_layouts.mjs. status 'placeholder' wuerde ein stilisiertes Layout kennzeichnen (derzeit keines).",
+  "_comment": "Strecken-Stammdaten. lengthKm = Laenge in ACC (Abgleich: Race Element, TrackData; Imola nach offizieller Laenge). layout.svg = eine geschlossene Runde ab Start/Ziel in Fahrtrichtung, viewBox 0 0 100 100, erzeugt aus OpenStreetMap mit scripts/import_track_layouts.mjs. status 'placeholder' wuerde ein stilisiertes Layout kennzeichnen (derzeit keines). corners = Kurven mit Lage 'at' (Anteil der Runde ab Start/Ziel), gepflegt in scripts/set_track_corners.py.",
   "tracks": [
     {
       "id": "imola",
@@ -10,15 +10,45 @@
       "lengthKm": 4.909,
       "sectors": 3,
       "corners": [
-        "Variante Tamburello",
-        "Variante Villeneuve",
-        "Tosa",
-        "Piratella",
-        "Acque Minerali",
-        "Variante Alta",
-        "Rivazza 1",
-        "Rivazza 2",
-        "Variante Bassa"
+        {
+          "at": 0.157,
+          "nr": "2–4",
+          "name": "Variante Tamburello"
+        },
+        {
+          "at": 0.28,
+          "nr": "5–6",
+          "name": "Variante Villeneuve"
+        },
+        {
+          "at": 0.345,
+          "nr": "7",
+          "name": "Tosa"
+        },
+        {
+          "at": 0.474,
+          "nr": "8–9",
+          "name": "Piratella"
+        },
+        {
+          "at": 0.578,
+          "nr": "11–13",
+          "name": "Acque Minerali"
+        },
+        {
+          "at": 0.685,
+          "nr": "14–15",
+          "name": "Variante Alta"
+        },
+        {
+          "at": 0.855,
+          "nr": "17–18",
+          "name": "Rivazza"
+        },
+        {
+          "at": 0.98,
+          "name": "Variante Bassa"
+        }
       ],
       "layout": {
         "status": "osm",
@@ -37,16 +67,66 @@
       "lengthKm": 4.522,
       "sectors": 3,
       "corners": [
-        "Crowthorne",
-        "Barbeque",
-        "Jukskei Sweep",
-        "Sunset",
-        "Clubhouse",
-        "Leeukop",
-        "The Esses",
-        "Mineshaft",
-        "Cheetah",
-        "Ingwe"
+        {
+          "at": 0.06,
+          "nr": "1",
+          "name": "The Kink"
+        },
+        {
+          "at": 0.149,
+          "nr": "2",
+          "name": "Crowthorne"
+        },
+        {
+          "at": 0.193,
+          "nr": "3–4",
+          "name": "Jukskei Sweep"
+        },
+        {
+          "at": 0.228,
+          "nr": "5",
+          "name": "Barbeque"
+        },
+        {
+          "at": 0.356,
+          "nr": "6",
+          "name": "Sunset"
+        },
+        {
+          "at": 0.428,
+          "nr": "7",
+          "name": "Clubhouse"
+        },
+        {
+          "at": 0.518,
+          "nr": "8–9",
+          "name": "The Esses"
+        },
+        {
+          "at": 0.632,
+          "nr": "10–11",
+          "name": "Leeukop"
+        },
+        {
+          "at": 0.754,
+          "nr": "12",
+          "name": "Mineshaft"
+        },
+        {
+          "at": 0.83,
+          "nr": "13–14",
+          "name": "The Crocodiles"
+        },
+        {
+          "at": 0.88,
+          "nr": "15",
+          "name": "Cheetah"
+        },
+        {
+          "at": 0.94,
+          "nr": "16",
+          "name": "Ingwe"
+        }
       ],
       "layout": {
         "status": "osm",
@@ -57,26 +137,206 @@
     },
     {
       "id": "nbr_24h",
-      "displayName": "Nuerburgring 24h",
-      "fullName": "Nuerburgring 24h (GP-Strecke + Nordschleife)",
+      "displayName": "Nürburgring 24h",
+      "fullName": "Nürburgring 24h (GP-Strecke + Nordschleife)",
       "country": "Deutschland",
       "countryCode": "DE",
       "lengthKm": 25.378,
       "sectors": 3,
       "corners": [
-        "Hatzenbach",
-        "Flugplatz",
-        "Schwedenkreuz",
-        "Aremberg",
-        "Fuchsroehre",
-        "Adenauer Forst",
-        "Bergwerk",
-        "Karussell",
-        "Hohe Acht",
-        "Bruennchen",
-        "Pflanzgarten",
-        "Schwalbenschwanz",
-        "Doettinger Hoehe"
+        {
+          "at": 0.026,
+          "name": "Yokohama-S"
+        },
+        {
+          "at": 0.045,
+          "name": "Valvoline-Kurve"
+        },
+        {
+          "at": 0.052,
+          "name": "Ford-Kurve"
+        },
+        {
+          "at": 0.077,
+          "name": "Dunlop-Kehre"
+        },
+        {
+          "at": 0.094,
+          "name": "Schumacher-S"
+        },
+        {
+          "at": 0.113,
+          "name": "Michelin-Kurve"
+        },
+        {
+          "at": 0.121,
+          "name": "Bilstein-Kurve"
+        },
+        {
+          "at": 0.14,
+          "name": "Advan-Bogen"
+        },
+        {
+          "at": 0.158,
+          "name": "NGK-Schikane"
+        },
+        {
+          "at": 0.178,
+          "name": "Sabine-Schmitz-Kurve"
+        },
+        {
+          "at": 0.212,
+          "name": "Hatzenbach"
+        },
+        {
+          "at": 0.229,
+          "name": "Hocheichen"
+        },
+        {
+          "at": 0.247,
+          "name": "Quiddelbacher Höhe"
+        },
+        {
+          "at": 0.263,
+          "name": "Flugplatz"
+        },
+        {
+          "at": 0.311,
+          "name": "Schwedenkreuz"
+        },
+        {
+          "at": 0.322,
+          "name": "Aremberg"
+        },
+        {
+          "at": 0.345,
+          "name": "Fuchsröhre"
+        },
+        {
+          "at": 0.375,
+          "name": "Adenauer Forst"
+        },
+        {
+          "at": 0.407,
+          "name": "Metzgesfeld"
+        },
+        {
+          "at": 0.424,
+          "name": "Kallenhard"
+        },
+        {
+          "at": 0.437,
+          "name": "Spiegelkurve"
+        },
+        {
+          "at": 0.449,
+          "name": "Dreifach-Rechts"
+        },
+        {
+          "at": 0.462,
+          "name": "Wehrseifen"
+        },
+        {
+          "at": 0.482,
+          "name": "Breidscheid"
+        },
+        {
+          "at": 0.49,
+          "name": "Ex-Mühle"
+        },
+        {
+          "at": 0.511,
+          "name": "Lauda-Links"
+        },
+        {
+          "at": 0.522,
+          "name": "Bergwerk"
+        },
+        {
+          "at": 0.559,
+          "name": "Kesselchen"
+        },
+        {
+          "at": 0.584,
+          "name": "Klostertal"
+        },
+        {
+          "at": 0.597,
+          "name": "Mutkurve"
+        },
+        {
+          "at": 0.628,
+          "name": "Steilstrecke"
+        },
+        {
+          "at": 0.644,
+          "name": "Karussell"
+        },
+        {
+          "at": 0.682,
+          "name": "Hohe Acht"
+        },
+        {
+          "at": 0.695,
+          "name": "Hedwigshöhe"
+        },
+        {
+          "at": 0.703,
+          "name": "Wippermann"
+        },
+        {
+          "at": 0.718,
+          "name": "Eschbach"
+        },
+        {
+          "at": 0.734,
+          "name": "Brünnchen"
+        },
+        {
+          "at": 0.75,
+          "name": "Eiskurve"
+        },
+        {
+          "at": 0.774,
+          "name": "Pflanzgarten"
+        },
+        {
+          "at": 0.788,
+          "name": "Sprunghügel"
+        },
+        {
+          "at": 0.8,
+          "name": "Stefan-Bellof-S"
+        },
+        {
+          "at": 0.825,
+          "name": "Schwalbenschwanz"
+        },
+        {
+          "at": 0.838,
+          "name": "Kleines Karussell"
+        },
+        {
+          "at": 0.858,
+          "name": "Galgenkopf"
+        },
+        {
+          "at": 0.905,
+          "straight": true,
+          "name": "Döttinger Höhe"
+        },
+        {
+          "at": 0.95,
+          "name": "Antoniusbuche"
+        },
+        {
+          "at": 0.964,
+          "name": "Tiergarten"
+        },
+        {
+          "at": 0.98,
+          "name": "Hohenrain-Schikane"
+        }
       ],
       "layout": {
         "status": "osm",
@@ -87,22 +347,68 @@
     },
     {
       "id": "nbr_gp",
-      "displayName": "Nuerburgring GP",
-      "fullName": "Nuerburgring GP-Strecke",
+      "displayName": "Nürburgring GP",
+      "fullName": "Nürburgring GP-Strecke",
       "country": "Deutschland",
       "countryCode": "DE",
       "lengthKm": 5.137,
       "sectors": 3,
       "corners": [
-        "Yokohama-S",
-        "Mercedes-Arena",
-        "Ford-Kurve",
-        "Dunlop-Kehre",
-        "Schumacher-S",
-        "RTL-Kurve",
-        "Bit-Kurve",
-        "Veedol-Schikane",
-        "Coca-Cola-Kurve"
+        {
+          "at": 0.125,
+          "nr": "1",
+          "name": "Yokohama-S"
+        },
+        {
+          "at": 0.205,
+          "nr": "2–4",
+          "name": "Mercedes-Arena"
+        },
+        {
+          "at": 0.327,
+          "nr": "5",
+          "name": "Valvoline-Kurve"
+        },
+        {
+          "at": 0.358,
+          "nr": "6",
+          "name": "Ford-Kurve"
+        },
+        {
+          "at": 0.474,
+          "nr": "7",
+          "name": "Dunlop-Kehre"
+        },
+        {
+          "at": 0.566,
+          "nr": "8–9",
+          "name": "Schumacher-S"
+        },
+        {
+          "at": 0.665,
+          "nr": "10",
+          "name": "Michelin-Kurve"
+        },
+        {
+          "at": 0.702,
+          "nr": "11",
+          "name": "Bit-Kurve"
+        },
+        {
+          "at": 0.791,
+          "nr": "12",
+          "name": "Advan-Bogen"
+        },
+        {
+          "at": 0.891,
+          "nr": "13–14",
+          "name": "NGK-Schikane"
+        },
+        {
+          "at": 0.944,
+          "nr": "15",
+          "name": "Coca-Cola-Kurve"
+        }
       ],
       "layout": {
         "status": "osm",
@@ -121,17 +427,76 @@
       "lengthKm": 7.004,
       "sectors": 3,
       "corners": [
-        "La Source",
-        "Eau Rouge",
-        "Raidillon",
-        "Les Combes",
-        "Malmedy",
-        "Rivage",
-        "Pouhon",
-        "Fagnes",
-        "Stavelot",
-        "Blanchimont",
-        "Bus Stop"
+        {
+          "at": 0.037,
+          "nr": "1",
+          "name": "La Source"
+        },
+        {
+          "at": 0.137,
+          "nr": "2–3",
+          "name": "Eau Rouge"
+        },
+        {
+          "at": 0.165,
+          "nr": "4",
+          "name": "Raidillon"
+        },
+        {
+          "at": 0.25,
+          "straight": true,
+          "name": "Kemmel"
+        },
+        {
+          "at": 0.334,
+          "nr": "5–6",
+          "name": "Les Combes"
+        },
+        {
+          "at": 0.36,
+          "nr": "7",
+          "name": "Malmedy"
+        },
+        {
+          "at": 0.411,
+          "nr": "8",
+          "name": "Rivage (Bruxelles)"
+        },
+        {
+          "at": 0.454,
+          "nr": "9",
+          "name": "Speaker's Corner"
+        },
+        {
+          "at": 0.538,
+          "nr": "10–11",
+          "name": "Pouhon"
+        },
+        {
+          "at": 0.637,
+          "nr": "12–13",
+          "name": "Fagnes"
+        },
+        {
+          "at": 0.688,
+          "nr": "14",
+          "name": "Campus (Stavelot)"
+        },
+        {
+          "at": 0.723,
+          "nr": "15",
+          "name": "Paul Frère"
+        },
+        {
+          "at": 0.845,
+          "nr": "16–17",
+          "name": "Blanchimont"
+        },
+        {
+          "at": 0.948,
+          "nr": "18–19",
+          "name": "Bus Stop"
+        }
       ],
       "layout": {
         "status": "osm",
@@ -149,18 +514,73 @@
       "lengthKm": 4.005,
       "sectors": 3,
       "corners": [
-        "Turn 1",
-        "Turn 2",
-        "Turn 4",
-        "Turn 6 (Doohan)",
-        "Turn 8",
-        "Turn 10",
-        "Turn 12",
-        "Turn 14"
+        {
+          "at": 0.144,
+          "nr": "1",
+          "name": "Aspar"
+        },
+        {
+          "at": 0.236,
+          "nr": "2",
+          "name": "Doohan"
+        },
+        {
+          "at": 0.277,
+          "nr": "3"
+        },
+        {
+          "at": 0.321,
+          "nr": "4",
+          "name": "Nico Terol"
+        },
+        {
+          "at": 0.361,
+          "nr": "5"
+        },
+        {
+          "at": 0.439,
+          "nr": "6",
+          "name": "Ángel Nieto"
+        },
+        {
+          "at": 0.523,
+          "nr": "7",
+          "name": "Curva de la Afición"
+        },
+        {
+          "at": 0.585,
+          "nr": "8"
+        },
+        {
+          "at": 0.625,
+          "nr": "9"
+        },
+        {
+          "at": 0.653,
+          "nr": "10"
+        },
+        {
+          "at": 0.685,
+          "nr": "11"
+        },
+        {
+          "at": 0.774,
+          "nr": "12",
+          "name": "Champi Herreros"
+        },
+        {
+          "at": 0.838,
+          "nr": "13"
+        },
+        {
+          "at": 0.908,
+          "nr": "14",
+          "name": "Adrián Campos"
+        }
       ],
       "layout": {
         "status": "osm",
-        "svg": "M43.22 76.71L91.76 43.06L92.83 42.04L93.65 41.04L94.19 40.08L94.79 38.22L94.88 37.25L94.77 35.42L93.09 30.21L82.02 2.21L81.45 1.27L80.52 0.51L79.11 0L77.85 0.17L76.71 0.86L76.28 1.32L75.51 2.79L73.27 16.7L73.26 18.22L73.73 19.45L84.06 31.99L84.5 33.05L84.6 34.15L84.26 35.1L83.72 35.86L73.26 43.25L71.13 43.81L69.63 43.71L68.08 43.21L67 42.37L65.76 40.89L65.06 38.33L64.89 15.79L64.68 14.49L64 13.39L61.97 11.94L61.32 11.73L60.59 11.64L59.39 11.78L56.99 12.92L30.65 31.32L29.48 32.34L28.49 33.85L20.1 48.46L20.02 50.39L20.26 52.23L21.06 53.72L22.02 54.82L23.22 55.6L24.82 56.16L26.12 56.13L27.35 55.93L28.47 55.32L38.84 48.13L40.1 46.57L40.69 45.15L42.75 34.87L44.06 32.84L45 31.99L50.8 27.62L52.23 27.22L53.77 27.15L54.94 27.51L55.87 28.25L56.5 29.21L56.95 30.27L57.01 31.74L56.57 33.13L39.58 61.43L38.98 62.13L38.1 62.63L30.49 62L26.08 62.4L22.76 63.23L20.69 63.98L17.92 65.36L14.85 67.67L12.39 70.06L11.05 71.69L8.32 75.87L6.8 79.1L6 82.26L5.34 85.89L5.12 90.08L6.03 97.46L6.62 98.64L7.88 99.65L8.72 100L9.72 99.96L23.66 90.33L26.86 89.53L27.14 87.83L27.58 87.52Z",
+        "svg": "M43.22 76.71L91.76 43.06L92.83 42.04L93.65 41.04L94.19 40.08L94.79 38.22L94.88 37.25L94.77 35.42L93.09 30.21L82.02 2.21L81.45 1.27L80.52 0.51L79.11 0L77.85 0.17L76.71 0.86L76.28 1.32L75.51 2.79L73.27 16.7L73.26 18.22L73.73 19.45L84.06 31.99L84.5 33.05L84.6 34.15L84.26 35.1L83.72 35.86L73.26 43.25L71.13 43.81L69.63 43.71L68.08 43.21L67 42.37L65.76 40.89L65.06 38.33L64.89 15.79L64.68 14.49L64 13.39L61.97 11.94L61.32 11.73L60.59 11.64L59.39 11.78L56.99 12.92L30.65 31.32L29.48 32.34L28.49 33.85L20.1 48.46L20.02 50.39L20.26 52.23L21.06 53.72L22.02 54.82L23.22 55.6L24.82 56.16L26.12 56.13L27.35 55.93L28.47 55.32L38.84 48.13L40.1 46.57L40.69 45.15L42.75 34.87L44.06 32.84L45 31.99L50.8 27.62L52.23 27.22L53.77 27.15L54.94 27.51L55.87 28.25L56.5 29.21L56.95 30.27L57.01 31.74L56.57 33.13L39.58 61.43L38.98 62.13L38.1 62.63L30.49 62L26.08 62.4L22.76 63.23L20.69 63.98L17.92 65.36L14.85 67.67L12.39 70.06L11.05 71.69L8.32 75.87L6.8 79.1L6 82.26L5.34 85.89L5.12 90.08L6.03 97.46L6.62 98.64L7.88 99.65L8.72 100L9.72 99.96L27.58 87.52Z",
         "viewBox": "0 0 100 100",
         "source": "OpenStreetMap (ODbL)"
       }
@@ -174,20 +594,65 @@
       "lengthKm": 4.655,
       "sectors": 3,
       "corners": [
-        "Elf",
-        "Renault",
-        "Repsol",
-        "Seat",
-        "Campsa",
-        "Banc Sabadell",
-        "La Caixa",
-        "Europcar",
-        "New Holland",
-        "Nou Chicane"
+        {
+          "at": 0.167,
+          "nr": "1–2",
+          "name": "Elf"
+        },
+        {
+          "at": 0.223,
+          "nr": "3",
+          "name": "Renault"
+        },
+        {
+          "at": 0.338,
+          "nr": "4",
+          "name": "Repsol"
+        },
+        {
+          "at": 0.433,
+          "nr": "5",
+          "name": "Seat"
+        },
+        {
+          "at": 0.531,
+          "nr": "7–8",
+          "name": "Würth"
+        },
+        {
+          "at": 0.6,
+          "nr": "9",
+          "name": "Campsa"
+        },
+        {
+          "at": 0.725,
+          "nr": "10",
+          "name": "La Caixa"
+        },
+        {
+          "at": 0.79,
+          "nr": "11–12",
+          "name": "Banc de Sabadell"
+        },
+        {
+          "at": 0.838,
+          "nr": "13",
+          "name": "Europcar"
+        },
+        {
+          "at": 0.871,
+          "nr": "14–15",
+          "name": "Chicane RACC"
+        },
+        {
+          "at": 0.899,
+          "nr": "16",
+          "name": "New Holland"
+        }
       ],
       "layout": {
         "status": "osm",
-        "svg": "M73.5 44.64L42.47 94.1L41.26 95.37L40.57 95.76L38.98 95.83L38.05 95.62L35.14 93.82L34.45 93.54L32.71 93.31L31.72 93.4L30.84 93.67L30.08 94.14L23.86 98.69L22.03 99.52L19.84 100L17.87 99.94L15.71 99.45L14.19 98.69L13.04 97.82L12.14 96.92L10.7 95.02L9.93 93.38L9.42 91.64L9.15 89.13L9.19 87.4L9.4 85.75L10.06 83.11L11.1 80.26L11.84 78.87L22.39 62.06L22.99 61.2L23.68 60.6L24.43 60.17L26.23 59.73L28.04 60.08L29.46 60.93L30.09 61.47L30.77 62.3L31.73 64.12L32.09 66.35L32.1 67.49L31.67 69.92L31.21 71.1L30.21 72.93L22.41 85.3L22.21 86.01L22.18 86.73L22.36 87.54L23.12 88.67L23.77 89.13L25.24 89.44L26.04 89.3L37.61 84.11L39.05 83.27L40.7 82.1L42.82 80.16L43.94 78.76L45.06 77.11L48.5 71.65L49 70.64L49.2 69.69L49.13 68.92L48.79 67.92L47.82 66.84L45.39 65.34L44.25 64.36L42.94 62.63L36.96 48.57L36.41 46.89L36.27 45.48L36.47 43.69L36.83 42.5L37.4 41.44L38.09 40.52L38.92 39.64L40.1 38.78L66.41 25.35L77.08 19.79L77.9 19.3L78.37 18.86L78.76 18.31L78.96 17.74L78.99 16.98L78.78 16.1L78.41 15.46L77.81 14.83L76.46 13.94L75.27 13.42L74.14 13.16L71.9 13.02L69.89 13.35L67.6 14.5L64.37 17.08L63.7 17.47L62.35 17.82L60.7 17.79L59.53 17.38L58.09 16.29L57.43 15.3L57.03 14.3L56.86 12.48L57.25 10.93L57.71 10.11L58.42 9.37L68.13 1.34L69.41 0.58L70.45 0.21L71.71 0.02L73.63 0.08L74.84 0.42L75.88 0.94L88.37 9.1L88.95 9.65L89.81 10.82L90.65 12.99L90.81 13.92L90.84 15.53L90.57 17.1L89.99 18.49L79.19 35.63Z",
+        "svg": "M73.71 44.15L42.4 94.04L41.18 95.33L40.49 95.72L38.88 95.8L37.94 95.59L35 93.77L34.31 93.48L32.55 93.25L31.55 93.34L30.67 93.62L29.9 94.09L23.63 98.68L21.78 99.52L19.57 100L17.58 99.94L15.4 99.44L13.87 98.68L12.7 97.8L11.8 96.9L10.34 94.97L9.57 93.32L9.05 91.56L8.78 89.03L8.83 87.29L9.04 85.62L9.7 82.96L10.75 80.08L11.49 78.68L22.14 61.72L22.75 60.85L23.44 60.25L24.2 59.81L26.02 59.37L27.84 59.72L29.28 60.58L29.91 61.13L30.59 61.96L31.56 63.79L31.93 66.05L31.94 67.2L31.5 69.65L31.04 70.84L30.03 72.68L22.16 85.17L21.96 85.88L21.93 86.61L22.11 87.42L22.88 88.57L23.53 89.03L25.01 89.35L25.83 89.2L37.5 83.96L38.95 83.11L40.62 81.93L42.75 79.98L43.89 78.57L45.01 76.9L48.49 71.4L48.99 70.37L49.19 69.42L49.12 68.63L48.78 67.63L47.8 66.54L45.35 65.02L44.19 64.04L42.88 62.29L36.47 47.15L36.15 44.99L36.35 43.18L36.71 41.98L37.28 40.91L38.82 39.1L40.01 38.22L66.56 24.68L77.33 19.07L78.15 18.57L78.63 18.13L79.06 17.41L78.87 16.74L78.47 16.03L77.98 15.74L69.67 13.83L67.76 13.73L65.17 15.85L63.83 16.72L62.46 17.08L61.51 17.14L60.27 16.9L58.84 16.14L58.16 15.53L57.5 14.54L57.09 13.53L56.92 11.69L57.32 10.12L57.78 9.3L58.49 8.55L68.3 0.45L69.01 0.12L69.6 0L70.21 0.08L70.83 0.41L78.49 6.2L79.08 6.24L79.44 6.04L81.46 4.03L81.97 3.96L82.22 4.09L88.72 8.28L89.3 8.84L90.17 10.02L90.79 11.39L91.18 13.15L91.21 14.77L90.69 17.07L89.94 18.48L79.45 35.04Z",
         "viewBox": "0 0 100 100",
         "source": "OpenStreetMap (ODbL)"
       },
@@ -202,20 +667,53 @@
       "lengthKm": 4.318,
       "sectors": 3,
       "corners": [
-        "Niki Lauda",
-        "Remus",
-        "Schlossgold",
-        "Turn 4",
-        "Turn 5",
-        "Wuerth",
-        "Rauch",
-        "Rindt",
-        "Red Bull Mobile",
-        "Turn 10"
+        {
+          "at": 0.076,
+          "nr": "1",
+          "name": "Niki Lauda"
+        },
+        {
+          "at": 0.294,
+          "nr": "3",
+          "name": "Remus"
+        },
+        {
+          "at": 0.481,
+          "nr": "4",
+          "name": "Schlossgold"
+        },
+        {
+          "at": 0.543,
+          "nr": "5"
+        },
+        {
+          "at": 0.591,
+          "nr": "6",
+          "name": "Rauch"
+        },
+        {
+          "at": 0.689,
+          "nr": "7",
+          "name": "Würth"
+        },
+        {
+          "at": 0.706,
+          "nr": "8"
+        },
+        {
+          "at": 0.841,
+          "nr": "9",
+          "name": "Rindt"
+        },
+        {
+          "at": 0.896,
+          "nr": "10",
+          "name": "Red Bull Mobile"
+        }
       ],
       "layout": {
         "status": "osm",
-        "svg": "M66.86 74.95L42.54 81.53L41.89 81.58L41.31 81.29L38.72 77.02L27.69 61.52L25.06 56.72L19.52 45.13L20.39 43.21L20.52 42.5L20.29 41.7L13.87 35.26L12.52 33.57L0.35 21.16L0 20.48L0.03 20.04L0.21 19.72L0.63 19.45L1.16 19.33L5.23 18.75L7.61 18.55L11.18 18.4L16.48 18.55L20.63 18.99L40.9 22.79L43.78 23.22L47.21 23.61L62.15 24.3L62.81 24.5L63.34 24.83L63.9 25.87L63.96 26.64L63.84 27.35L63.35 28.45L61.3 31.2L59.91 32.61L58.14 33.9L55.79 35.16L54.03 35.83L52.1 36.25L49.03 36.54L47.24 36.35L33.87 34.28L32.85 34.34L31.48 34.75L30.29 35.43L28.86 36.79L28.12 37.9L27.58 39.57L27.51 40.87L27.6 41.54L27.9 42.84L28.19 43.52L30.99 48.63L34.38 54.27L35.67 55.56L37.56 56.55L39.65 56.81L40.68 56.64L42.56 55.95L43.06 55.67L44.01 54.82L46.03 52.21L46.97 51.19L48.6 49.97L51.17 48.63L52.94 47.94L54.93 47.45L57.58 47.28L70.34 47.14L91.35 46.6L92.18 46.64L93.22 46.94L94.66 47.75L95.57 48.63L96.06 49.31L96.63 50.52L99.95 62L100 62.62L99.87 63.24L99.35 63.79L96.92 65.51L95.67 66.16L90.63 68.23L84.75 70.11L67.29 74.83Z",
+        "svg": "M66.86 74.95L42.54 81.53L41.89 81.58L41.31 81.29L38.72 77.02L27.69 61.52L25.06 56.72L22.41 51.35L17.46 40.77L16.33 38.82L13.48 34.71L12.52 33.57L0.35 21.16L0 20.48L0.03 20.04L0.21 19.72L0.63 19.45L1.16 19.33L5.23 18.75L7.61 18.55L11.18 18.4L16.48 18.55L20.63 18.99L40.9 22.79L43.78 23.22L47.21 23.61L62.15 24.3L62.81 24.5L63.34 24.83L63.9 25.87L63.96 26.64L63.84 27.35L63.35 28.45L61.3 31.2L59.91 32.61L58.14 33.9L55.79 35.16L54.03 35.83L52.1 36.25L49.03 36.54L47.24 36.35L33.87 34.28L32.85 34.34L31.48 34.75L30.29 35.43L28.86 36.79L28.12 37.9L27.58 39.57L27.51 40.87L27.6 41.54L27.9 42.84L28.19 43.52L30.99 48.63L34.38 54.27L35.67 55.56L37.56 56.55L39.65 56.81L40.68 56.64L42.56 55.95L43.06 55.67L44.01 54.82L46.03 52.21L46.97 51.19L48.6 49.97L51.17 48.63L52.94 47.94L54.93 47.45L57.58 47.28L70.34 47.14L91.35 46.6L92.18 46.64L93.22 46.94L94.66 47.75L95.57 48.63L96.06 49.31L96.63 50.52L99.95 62L100 62.62L99.87 63.24L99.35 63.79L96.92 65.51L95.67 66.16L90.63 68.23L84.75 70.11L67.29 74.83Z",
         "viewBox": "0 0 100 100",
         "source": "OpenStreetMap (ODbL)"
       },
@@ -230,15 +728,54 @@
       "lengthKm": 3.602,
       "sectors": 3,
       "corners": [
-        "Andretti Hairpin",
-        "Turn 3",
-        "Turn 4",
-        "Turn 5",
-        "Turn 6",
-        "Corkscrew",
-        "Rainey Curve",
-        "Turn 10",
-        "Turn 11"
+        {
+          "at": 0.067,
+          "nr": "1"
+        },
+        {
+          "at": 0.149,
+          "nr": "2",
+          "name": "Andretti Hairpin"
+        },
+        {
+          "at": 0.224,
+          "nr": "3"
+        },
+        {
+          "at": 0.298,
+          "nr": "4"
+        },
+        {
+          "at": 0.429,
+          "nr": "5"
+        },
+        {
+          "at": 0.542,
+          "nr": "6"
+        },
+        {
+          "at": 0.62,
+          "straight": true,
+          "name": "Rahal Straight"
+        },
+        {
+          "at": 0.691,
+          "nr": "8",
+          "name": "Corkscrew"
+        },
+        {
+          "at": 0.769,
+          "nr": "9",
+          "name": "Rainey Curve"
+        },
+        {
+          "at": 0.833,
+          "nr": "10"
+        },
+        {
+          "at": 0.913,
+          "nr": "11"
+        }
       ],
       "layout": {
         "status": "osm",
@@ -257,16 +794,61 @@
       "lengthKm": 4.02,
       "sectors": 3,
       "corners": [
-        "Redgate",
-        "Hollywood",
-        "Craner Curves",
-        "Old Hairpin",
-        "Schwantz Curve",
-        "McLeans",
-        "Coppice",
-        "Esses",
-        "Melbourne Hairpin",
-        "Goddards"
+        {
+          "at": 0.098,
+          "nr": "1",
+          "name": "Redgate"
+        },
+        {
+          "at": 0.143,
+          "nr": "2",
+          "name": "Hollywood"
+        },
+        {
+          "at": 0.203,
+          "nr": "3",
+          "name": "Craner Curves"
+        },
+        {
+          "at": 0.281,
+          "nr": "4",
+          "name": "Old Hairpin"
+        },
+        {
+          "at": 0.335,
+          "nr": "5",
+          "name": "Starkey's Bridge"
+        },
+        {
+          "at": 0.402,
+          "nr": "6",
+          "name": "Schwantz Curve"
+        },
+        {
+          "at": 0.444,
+          "nr": "7",
+          "name": "McLeans"
+        },
+        {
+          "at": 0.524,
+          "nr": "8",
+          "name": "Coppice"
+        },
+        {
+          "at": 0.713,
+          "nr": "9",
+          "name": "Fogarty Esses"
+        },
+        {
+          "at": 0.839,
+          "nr": "10",
+          "name": "Melbourne Hairpin"
+        },
+        {
+          "at": 0.934,
+          "nr": "11",
+          "name": "Goddards"
+        }
       ],
       "layout": {
         "status": "osm",
@@ -285,17 +867,64 @@
       "lengthKm": 6.213,
       "sectors": 3,
       "corners": [
-        "Hell Corner",
-        "Griffins Bend",
-        "The Cutting",
-        "Reid Park",
-        "McPhillamy Park",
-        "Skyline",
-        "The Esses",
-        "The Dipper",
-        "Forrest's Elbow",
-        "The Chase",
-        "Murray's Corner"
+        {
+          "at": 0.049,
+          "name": "Hell Corner"
+        },
+        {
+          "at": 0.137,
+          "straight": true,
+          "name": "Mountain Straight"
+        },
+        {
+          "at": 0.228,
+          "name": "Griffins Bend"
+        },
+        {
+          "at": 0.302,
+          "name": "The Cutting"
+        },
+        {
+          "at": 0.35,
+          "name": "Reid Park"
+        },
+        {
+          "at": 0.427,
+          "name": "Sulman Park"
+        },
+        {
+          "at": 0.476,
+          "name": "McPhillamy Park"
+        },
+        {
+          "at": 0.521,
+          "name": "Skyline"
+        },
+        {
+          "at": 0.538,
+          "name": "The Esses"
+        },
+        {
+          "at": 0.56,
+          "name": "The Dipper"
+        },
+        {
+          "at": 0.615,
+          "name": "Forrest's Elbow"
+        },
+        {
+          "at": 0.73,
+          "straight": true,
+          "name": "Conrod Straight"
+        },
+        {
+          "at": 0.88,
+          "name": "The Chase"
+        },
+        {
+          "at": 0.969,
+          "name": "Murray's Corner"
+        }
       ],
       "layout": {
         "status": "osm",
@@ -314,14 +943,45 @@
       "lengthKm": 5.793,
       "sectors": 3,
       "corners": [
-        "Variante del Rettifilo",
-        "Curva Grande",
-        "Variante della Roggia",
-        "Lesmo 1",
-        "Lesmo 2",
-        "Variante Ascari",
-        "Parabolica (Alboreto)",
-        "Serraglio"
+        {
+          "at": 0.112,
+          "nr": "1–2",
+          "name": "Variante del Rettifilo"
+        },
+        {
+          "at": 0.191,
+          "nr": "3",
+          "name": "Curva Grande"
+        },
+        {
+          "at": 0.322,
+          "nr": "4–5",
+          "name": "Variante della Roggia"
+        },
+        {
+          "at": 0.387,
+          "nr": "6",
+          "name": "Lesmo 1"
+        },
+        {
+          "at": 0.443,
+          "nr": "7",
+          "name": "Lesmo 2"
+        },
+        {
+          "at": 0.519,
+          "name": "Serraglio"
+        },
+        {
+          "at": 0.642,
+          "nr": "8–10",
+          "name": "Variante Ascari"
+        },
+        {
+          "at": 0.834,
+          "nr": "11",
+          "name": "Parabolica (Alboreto)"
+        }
       ],
       "layout": {
         "status": "osm",
@@ -340,10 +1000,61 @@
       "lengthKm": 4.011,
       "sectors": 3,
       "corners": [
-        "Sterrewachtbocht",
-        "Lucien Bianchibocht",
-        "Kanaalbocht",
-        "Villeneuvebocht"
+        {
+          "at": 0.062,
+          "nr": "1",
+          "name": "Eerste Links"
+        },
+        {
+          "at": 0.146,
+          "nr": "2",
+          "name": "Sterrenwachtbocht"
+        },
+        {
+          "at": 0.19,
+          "nr": "3",
+          "name": "Kanaalbocht"
+        },
+        {
+          "at": 0.275,
+          "nr": "4",
+          "name": "Lucien Bianchibocht"
+        },
+        {
+          "at": 0.434,
+          "nr": "5–6",
+          "name": "Kleine Chicane"
+        },
+        {
+          "at": 0.523,
+          "nr": "7",
+          "name": "Butte"
+        },
+        {
+          "at": 0.575,
+          "nr": "8–9",
+          "name": "Villeneuve-Chicane"
+        },
+        {
+          "at": 0.609,
+          "nr": "10–11",
+          "name": "Terlamenbocht"
+        },
+        {
+          "at": 0.752,
+          "nr": "12",
+          "name": "Bolderberg"
+        },
+        {
+          "at": 0.78,
+          "nr": "13–14",
+          "name": "Jochen Rindtbocht"
+        },
+        {
+          "at": 0.902,
+          "nr": "15–16",
+          "name": "Jacky Ickxbocht"
+        }
       ],
       "layout": {
         "status": "osm",
@@ -361,15 +1072,56 @@
       "lengthKm": 3.908,
       "sectors": 3,
       "corners": [
-        "Paddock Hill Bend",
-        "Druids",
-        "Graham Hill Bend",
-        "Surtees",
-        "Hawthorn",
-        "Westfield",
-        "Dingle Dell",
-        "Stirlings",
-        "Clearways"
+        {
+          "at": 0.074,
+          "nr": "1",
+          "name": "Paddock Hill Bend"
+        },
+        {
+          "at": 0.16,
+          "nr": "2",
+          "name": "Druids"
+        },
+        {
+          "at": 0.227,
+          "nr": "3",
+          "name": "Graham Hill Bend"
+        },
+        {
+          "at": 0.331,
+          "nr": "4",
+          "name": "Surtees"
+        },
+        {
+          "at": 0.528,
+          "nr": "5",
+          "name": "Hawthorn Bend"
+        },
+        {
+          "at": 0.609,
+          "nr": "6",
+          "name": "Westfield"
+        },
+        {
+          "at": 0.665,
+          "nr": "7",
+          "name": "Dingle Dell"
+        },
+        {
+          "at": 0.71,
+          "nr": "8",
+          "name": "Sheene Curve"
+        },
+        {
+          "at": 0.773,
+          "nr": "9",
+          "name": "Stirlings"
+        },
+        {
+          "at": 0.885,
+          "nr": "10",
+          "name": "Clark Curve (Clearways)"
+        }
       ],
       "layout": {
         "status": "osm",
@@ -387,19 +1139,95 @@
       "lengthKm": 5.891,
       "sectors": 3,
       "corners": [
-        "Abbey",
-        "Maggotts",
-        "Becketts",
-        "Stowe",
-        "Vale",
-        "Club",
-        "Copse",
-        "Brooklands",
-        "Luffield"
+        {
+          "at": 0.037,
+          "nr": "9",
+          "name": "Copse"
+        },
+        {
+          "at": 0.143,
+          "nr": "10–11",
+          "name": "Maggotts"
+        },
+        {
+          "at": 0.188,
+          "nr": "12–13",
+          "name": "Becketts"
+        },
+        {
+          "at": 0.231,
+          "nr": "14",
+          "name": "Chapel"
+        },
+        {
+          "at": 0.3,
+          "straight": true,
+          "name": "Hangar Straight"
+        },
+        {
+          "at": 0.368,
+          "nr": "15",
+          "name": "Stowe"
+        },
+        {
+          "at": 0.457,
+          "nr": "16",
+          "name": "Vale"
+        },
+        {
+          "at": 0.485,
+          "nr": "17–18",
+          "name": "Club"
+        },
+        {
+          "at": 0.587,
+          "nr": "1",
+          "name": "Abbey"
+        },
+        {
+          "at": 0.62,
+          "nr": "2",
+          "name": "Farm Curve"
+        },
+        {
+          "at": 0.671,
+          "nr": "3",
+          "name": "Village"
+        },
+        {
+          "at": 0.697,
+          "nr": "4",
+          "name": "The Loop"
+        },
+        {
+          "at": 0.731,
+          "nr": "5",
+          "name": "Aintree"
+        },
+        {
+          "at": 0.8,
+          "straight": true,
+          "name": "Wellington Straight"
+        },
+        {
+          "at": 0.861,
+          "nr": "6",
+          "name": "Brooklands"
+        },
+        {
+          "at": 0.889,
+          "nr": "7",
+          "name": "Luffield"
+        },
+        {
+          "at": 0.95,
+          "nr": "8",
+          "name": "Woodcote"
+        }
       ],
       "layout": {
         "status": "osm",
-        "svg": "M28.7 62.26L37.27 51.06L38.01 50.2L38.48 49.9L39.52 49.53L41.44 49.34L42.63 49.4L49.04 50.31L50.44 50.21L52.02 49.8L53.72 48.96L62.55 41.91L63.07 41.65L63.77 41.55L64.4 41.75L64.94 42.29L66.86 48.22L67.54 48.83L68.31 48.93L68.79 48.68L69.12 48.34L69.97 46.65L70.83 44.04L71.31 41.45L71.4 39.1L71.17 38.17L70.76 37.57L51.5 19.93L43.3 12.6L42.68 12.17L41.4 11.67L40.16 11.57L39.27 11.69L38.08 12.21L37.45 12.84L37.15 13.47L36.63 18.08L36.41 18.68L35.99 19.31L35.08 20.08L33.83 20.45L32.75 20.32L31.63 19.72L31.05 19.04L30.57 17.97L30.49 17.21L30.65 16.26L34.18 9.09L34.83 8L36.81 5.75L39.29 3.76L40.84 2.92L42.85 2.3L48.45 1.61L66.29 0.06L68.55 0.08L69.7 0.49L70.56 0.97L71.9 2.27L72.73 3.95L74.34 9.23L75.22 13.33L75.79 18.53L76.35 29.36L76.92 31.33L77.42 32.42L78.69 34.48L79.01 35.8L78.97 36.67L78.73 37.53L77.04 42.18L76.77 43.89L76.8 44.97L77.28 46.55L79.25 49.15L79.64 49.84L79.95 51.04L79.9 52.38L79.26 53.9L78.64 54.63L77.69 55.36L73.58 57.91L72.92 58.49L72.27 59.3L67.5 67.94L56.6 88.49L54.61 91.77L52.44 95.04L50.42 97.82L49.63 98.67L48.73 99.36L48.14 99.63L46.46 99.99L44.87 99.81L43.31 99.11L42.34 98.29L41.69 97.38L39.88 93.6L37.5 89.99L29.2 80.54L28.78 80.32L28.04 80.41L27.58 80.7L26.18 82.09L25.26 82.4L24.61 82.33L24.13 82.11L23 81.01L21.95 79.72L21 78.08L20.31 76.13L20.03 74.48L20.11 73.73L20.35 73.19L23.41 69.2Z",
+        "svg": "M55.81 0.91L66.29 0.06L68.27 0.03L69.34 0.33L70.56 0.97L71.68 1.99L72.42 3.16L73.25 5.43L74.34 9.23L75.44 14.74L75.89 20.12L76.26 28.59L76.42 29.75L77.09 31.73L78.68 34.48L78.99 35.6L78.87 37.06L77.03 42.18L76.76 43.89L76.79 44.97L77.13 46.24L77.46 46.86L79.51 49.55L79.88 50.63L79.94 52.05L79.62 53.23L79.26 53.9L78.63 54.63L77.68 55.36L73.58 57.91L72.72 58.7L72.08 59.59L67.49 67.94L56.59 88.49L54.61 91.77L52.44 95.04L50.22 98.07L48.95 99.22L47.33 99.89L45.95 100L45.18 99.9L43.96 99.48L43.05 98.92L42.34 98.29L41.56 97.16L40.76 95.27L39.62 93.16L37.51 89.99L29.2 80.54L28.79 80.32L28.04 80.41L27.59 80.7L26.3 82L25.67 82.34L24.61 82.33L23.87 81.9L21.95 79.72L21.01 78.08L20.32 76.13L20.03 74.48L20.11 73.73L20.57 72.9L37.27 51.06L38.3 50L39.53 49.53L41.06 49.34L42.64 49.4L49.04 50.31L50.44 50.21L52.02 49.8L53.72 48.96L62.55 41.91L63.41 41.57L64.25 41.67L64.94 42.29L66.7 47.91L67.01 48.43L67.39 48.75L68.14 48.95L68.61 48.8L68.97 48.51L69.56 47.58L70.29 45.81L71.11 42.77L71.37 40.76L71.39 39.1L71.26 38.45L70.93 37.78L57.62 25.49L42.95 12.34L41.4 11.67L40.16 11.57L38.71 11.88L37.79 12.46L37.38 12.96L37.09 13.69L36.71 17.64L36.51 18.48L35.83 19.5L35.09 20.08L34.04 20.43L33.39 20.46L32.75 20.32L31.64 19.72L30.79 18.57L30.49 17.37L30.77 15.97L34.39 8.69L35.04 7.72L36.81 5.75L39.29 3.76L41.23 2.77L43.82 2.12L48.45 1.61Z",
         "viewBox": "0 0 100 100",
         "source": "OpenStreetMap (ODbL)"
       }
@@ -413,12 +1241,55 @@
       "lengthKm": 5.77,
       "sectors": 3,
       "corners": [
-        "Verriere",
-        "Sainte-Baume",
-        "Signes",
-        "Beausset",
-        "Mistral",
-        "Bendor"
+        {
+          "at": 0.12,
+          "name": "S de la Verrerie"
+        },
+        {
+          "at": 0.233,
+          "name": "Virage de l'Hôtel"
+        },
+        {
+          "at": 0.264,
+          "name": "Virage du Camp"
+        },
+        {
+          "at": 0.283,
+          "name": "Sainte-Baume"
+        },
+        {
+          "at": 0.327,
+          "name": "L'École"
+        },
+        {
+          "at": 0.48,
+          "straight": true,
+          "name": "Mistral"
+        },
+        {
+          "at": 0.668,
+          "name": "Signes"
+        },
+        {
+          "at": 0.773,
+          "name": "Double Droite du Beausset"
+        },
+        {
+          "at": 0.829,
+          "name": "Bendor"
+        },
+        {
+          "at": 0.864,
+          "name": "Garlaban"
+        },
+        {
+          "at": 0.925,
+          "name": "Virage du Lac"
+        },
+        {
+          "at": 0.945,
+          "name": "Virage du Pont"
+        }
       ],
       "layout": {
         "status": "osm",
@@ -436,12 +1307,57 @@
       "lengthKm": 4.226,
       "sectors": 3,
       "corners": [
-        "Variante del Parco",
-        "Curvone",
-        "Quercia",
-        "Tramonto",
-        "Curva del Carro",
-        "Variante del Rio"
+        {
+          "at": 0.101,
+          "nr": "1–3",
+          "name": "Variante del Parco"
+        },
+        {
+          "at": 0.213,
+          "nr": "4–5",
+          "name": "Rio"
+        },
+        {
+          "at": 0.252,
+          "nr": "6"
+        },
+        {
+          "at": 0.411,
+          "nr": "8",
+          "name": "Quercia"
+        },
+        {
+          "at": 0.523,
+          "nr": "10",
+          "name": "Tramonto"
+        },
+        {
+          "at": 0.678,
+          "nr": "11",
+          "name": "Curvone"
+        },
+        {
+          "at": 0.744,
+          "nr": "12"
+        },
+        {
+          "at": 0.784,
+          "nr": "13"
+        },
+        {
+          "at": 0.828,
+          "nr": "14",
+          "name": "Carro"
+        },
+        {
+          "at": 0.875,
+          "nr": "15"
+        },
+        {
+          "at": 0.936,
+          "nr": "16",
+          "name": "Misano"
+        }
       ],
       "layout": {
         "status": "osm",
@@ -459,12 +1375,59 @@
       "lengthKm": 4.381,
       "sectors": 3,
       "corners": [
-        "Turn 1",
-        "Turn 2",
-        "Turn 3",
-        "Turn 4",
-        "Turn 11",
-        "Turn 14"
+        {
+          "at": 0.084,
+          "nr": "1"
+        },
+        {
+          "at": 0.19,
+          "nr": "2"
+        },
+        {
+          "at": 0.245,
+          "nr": "3"
+        },
+        {
+          "at": 0.352,
+          "nr": "4"
+        },
+        {
+          "at": 0.409,
+          "nr": "5"
+        },
+        {
+          "at": 0.488,
+          "nr": "6–7",
+          "name": "Schikane"
+        },
+        {
+          "at": 0.533,
+          "nr": "8"
+        },
+        {
+          "at": 0.564,
+          "nr": "9"
+        },
+        {
+          "at": 0.613,
+          "nr": "10"
+        },
+        {
+          "at": 0.646,
+          "nr": "11"
+        },
+        {
+          "at": 0.746,
+          "nr": "12"
+        },
+        {
+          "at": 0.803,
+          "nr": "13"
+        },
+        {
+          "at": 0.87,
+          "nr": "14"
+        }
       ],
       "layout": {
         "status": "osm",
@@ -482,13 +1445,63 @@
       "lengthKm": 4.252,
       "sectors": 3,
       "corners": [
-        "Tarzan",
-        "Gerlach",
-        "Hugenholtz",
-        "Scheivlak",
-        "Hans Ernst",
-        "Audi S",
-        "Arie Luyendyk"
+        {
+          "at": 0.102,
+          "nr": "1",
+          "name": "Tarzanbocht"
+        },
+        {
+          "at": 0.179,
+          "nr": "2",
+          "name": "Gerlachbocht"
+        },
+        {
+          "at": 0.209,
+          "nr": "3",
+          "name": "Hugenholtzbocht"
+        },
+        {
+          "at": 0.259,
+          "nr": "4",
+          "name": "Hunserug"
+        },
+        {
+          "at": 0.329,
+          "nr": "5–6",
+          "name": "Slotemakerbocht"
+        },
+        {
+          "at": 0.417,
+          "nr": "7",
+          "name": "Scheivlak"
+        },
+        {
+          "at": 0.5,
+          "nr": "8",
+          "name": "Mastersbocht"
+        },
+        {
+          "at": 0.547,
+          "nr": "9"
+        },
+        {
+          "at": 0.609,
+          "nr": "10"
+        },
+        {
+          "at": 0.756,
+          "nr": "11–12",
+          "name": "Hans Ernst Bocht"
+        },
+        {
+          "at": 0.842,
+          "nr": "13"
+        },
+        {
+          "at": 0.904,
+          "nr": "14",
+          "name": "Arie Luyendijkbocht"
+        }
       ],
       "layout": {
         "status": "osm",
@@ -506,13 +1519,70 @@
       "lengthKm": 5.807,
       "sectors": 3,
       "corners": [
-        "S Curves",
-        "Dunlop",
-        "Degner",
-        "Hairpin",
-        "Spoon",
-        "130R",
-        "Casio Triangle"
+        {
+          "at": 0.09,
+          "nr": "1–2",
+          "name": "First Curve"
+        },
+        {
+          "at": 0.172,
+          "nr": "3–5",
+          "name": "S Curves"
+        },
+        {
+          "at": 0.237,
+          "nr": "6",
+          "name": "Gyaku Bank"
+        },
+        {
+          "at": 0.27,
+          "nr": "7",
+          "name": "Dunlop"
+        },
+        {
+          "at": 0.355,
+          "nr": "8",
+          "name": "Degner 1"
+        },
+        {
+          "at": 0.382,
+          "nr": "9",
+          "name": "Degner 2"
+        },
+        {
+          "at": 0.435,
+          "nr": "10"
+        },
+        {
+          "at": 0.461,
+          "nr": "11",
+          "name": "Hairpin"
+        },
+        {
+          "at": 0.51,
+          "nr": "12",
+          "name": "200R"
+        },
+        {
+          "at": 0.64,
+          "nr": "13–14",
+          "name": "Spoon"
+        },
+        {
+          "at": 0.814,
+          "nr": "15",
+          "name": "130R"
+        },
+        {
+          "at": 0.893,
+          "nr": "16–17",
+          "name": "Casio Triangle"
+        },
+        {
+          "at": 0.925,
+          "nr": "18",
+          "name": "Last Curve"
+        }
       ],
       "layout": {
         "status": "osm",
@@ -530,15 +1600,71 @@
       "lengthKm": 4.779,
       "sectors": 3,
       "corners": [
-        "Riches",
-        "Montreal",
-        "Palmer",
-        "Agostini",
-        "Hamilton",
-        "Oggies",
-        "Williams",
-        "Brundle",
-        "Nelson"
+        {
+          "at": 0.075,
+          "nr": "1",
+          "name": "Riches"
+        },
+        {
+          "at": 0.174,
+          "nr": "2",
+          "name": "Montreal"
+        },
+        {
+          "at": 0.255,
+          "nr": "3",
+          "name": "Palmer"
+        },
+        {
+          "at": 0.357,
+          "nr": "4",
+          "name": "Agostini"
+        },
+        {
+          "at": 0.425,
+          "nr": "5",
+          "name": "Hamilton"
+        },
+        {
+          "at": 0.474,
+          "nr": "6",
+          "name": "Oggies"
+        },
+        {
+          "at": 0.533,
+          "nr": "7",
+          "name": "Williams"
+        },
+        {
+          "at": 0.62,
+          "straight": true,
+          "name": "Bentley Straight"
+        },
+        {
+          "at": 0.707,
+          "nr": "8",
+          "name": "Brundle"
+        },
+        {
+          "at": 0.727,
+          "nr": "9",
+          "name": "Nelson"
+        },
+        {
+          "at": 0.774,
+          "nr": "10",
+          "name": "Bomb Hole"
+        },
+        {
+          "at": 0.85,
+          "nr": "11",
+          "name": "Coram"
+        },
+        {
+          "at": 0.901,
+          "nr": "12",
+          "name": "Murrays"
+        }
       ],
       "layout": {
         "status": "osm",
@@ -556,14 +1682,63 @@
       "lengthKm": 4.307,
       "sectors": 3,
       "corners": [
-        "Old Hall",
-        "Cascades",
-        "Island Bend",
-        "Shell Oils",
-        "Druids",
-        "Lodge",
-        "Knickerbrook",
-        "Clay Hill"
+        {
+          "at": 0.067,
+          "name": "Old Hall"
+        },
+        {
+          "at": 0.138,
+          "name": "Denton's"
+        },
+        {
+          "at": 0.186,
+          "name": "Cascades"
+        },
+        {
+          "at": 0.255,
+          "straight": true,
+          "name": "Lakeside"
+        },
+        {
+          "at": 0.32,
+          "name": "Island Bend"
+        },
+        {
+          "at": 0.385,
+          "name": "Shell Oils"
+        },
+        {
+          "at": 0.482,
+          "name": "Britten's"
+        },
+        {
+          "at": 0.55,
+          "name": "Hilltop"
+        },
+        {
+          "at": 0.611,
+          "name": "Hislop's"
+        },
+        {
+          "at": 0.643,
+          "name": "Knickerbrook"
+        },
+        {
+          "at": 0.703,
+          "name": "Clay Hill"
+        },
+        {
+          "at": 0.8,
+          "name": "Druids"
+        },
+        {
+          "at": 0.924,
+          "name": "Lodge"
+        },
+        {
+          "at": 0.97,
+          "name": "Deer Leap"
+        }
       ],
       "layout": {
         "status": "osm",
@@ -581,13 +1756,52 @@
       "lengthKm": 5.552,
       "sectors": 3,
       "corners": [
-        "The 90",
-        "The Esses",
-        "Bus Stop",
-        "The Boot",
-        "Toe",
-        "Heel",
-        "Chute"
+        {
+          "at": 0.063,
+          "nr": "1",
+          "name": "The 90"
+        },
+        {
+          "at": 0.18,
+          "nr": "2–4",
+          "name": "The Esses"
+        },
+        {
+          "at": 0.366,
+          "name": "Inner Loop (Bus Stop)"
+        },
+        {
+          "at": 0.43,
+          "nr": "5",
+          "name": "Outer Loop"
+        },
+        {
+          "at": 0.52,
+          "nr": "6",
+          "name": "The Chute"
+        },
+        {
+          "at": 0.601,
+          "nr": "7",
+          "name": "The Toe"
+        },
+        {
+          "at": 0.732,
+          "nr": "8",
+          "name": "The Heel"
+        },
+        {
+          "at": 0.807,
+          "nr": "9"
+        },
+        {
+          "at": 0.865,
+          "nr": "10"
+        },
+        {
+          "at": 0.922,
+          "nr": "11"
+        }
       ],
       "layout": {
         "status": "osm",
@@ -605,15 +1819,80 @@
       "lengthKm": 5.513,
       "sectors": 3,
       "corners": [
-        "Turn 1",
-        "Esses",
-        "Turn 11",
-        "Back Straight",
-        "Turn 12",
-        "Turn 15",
-        "Turn 18",
-        "Turn 19",
-        "Turn 20"
+        {
+          "at": 0.061,
+          "nr": "1"
+        },
+        {
+          "at": 0.102,
+          "nr": "2"
+        },
+        {
+          "at": 0.18,
+          "nr": "3–6",
+          "name": "Esses"
+        },
+        {
+          "at": 0.254,
+          "nr": "7"
+        },
+        {
+          "at": 0.28,
+          "nr": "8"
+        },
+        {
+          "at": 0.302,
+          "nr": "9"
+        },
+        {
+          "at": 0.338,
+          "nr": "10"
+        },
+        {
+          "at": 0.411,
+          "nr": "11"
+        },
+        {
+          "at": 0.52,
+          "straight": true,
+          "name": "Back Straight"
+        },
+        {
+          "at": 0.628,
+          "nr": "12"
+        },
+        {
+          "at": 0.671,
+          "nr": "13"
+        },
+        {
+          "at": 0.688,
+          "nr": "14"
+        },
+        {
+          "at": 0.7,
+          "nr": "15"
+        },
+        {
+          "at": 0.721,
+          "nr": "16"
+        },
+        {
+          "at": 0.779,
+          "nr": "17"
+        },
+        {
+          "at": 0.795,
+          "nr": "18"
+        },
+        {
+          "at": 0.859,
+          "nr": "19"
+        },
+        {
+          "at": 0.914,
+          "nr": "20"
+        }
       ],
       "layout": {
         "status": "osm",
@@ -628,20 +1907,74 @@
       "fullName": "Indianapolis Motor Speedway (Road)",
       "country": "USA",
       "countryCode": "US",
-      "lengthKm": 4.167,
+      "lengthKm": 3.925,
       "sectors": 3,
       "corners": [
-        "Turn 1",
-        "Turn 2",
-        "Turn 4",
-        "Turn 6",
-        "Turn 7",
-        "Turn 10",
-        "Oval Turn 1"
+        {
+          "at": 0.169,
+          "nr": "1"
+        },
+        {
+          "at": 0.198,
+          "nr": "2"
+        },
+        {
+          "at": 0.234,
+          "nr": "3"
+        },
+        {
+          "at": 0.271,
+          "nr": "4"
+        },
+        {
+          "at": 0.326,
+          "nr": "5"
+        },
+        {
+          "at": 0.334,
+          "nr": "6"
+        },
+        {
+          "at": 0.43,
+          "straight": true,
+          "name": "Hulman Straight"
+        },
+        {
+          "at": 0.536,
+          "nr": "7"
+        },
+        {
+          "at": 0.576,
+          "nr": "8"
+        },
+        {
+          "at": 0.591,
+          "nr": "9"
+        },
+        {
+          "at": 0.623,
+          "nr": "10"
+        },
+        {
+          "at": 0.695,
+          "nr": "11"
+        },
+        {
+          "at": 0.79,
+          "nr": "12"
+        },
+        {
+          "at": 0.833,
+          "nr": "13"
+        },
+        {
+          "at": 0.872,
+          "nr": "14"
+        }
       ],
       "layout": {
         "status": "osm",
-        "svg": "M27.01 61.8L26.61 29.69L26.69 27.11L27.91 13.37L28.56 11.84L29.41 11.04L30.29 10.7L31.82 10.52L32.34 10.3L33.26 9.65L33.55 9.16L34.18 6.95L34.7 5.65L35.58 4.25L36.6 3.18L37.98 2.19L42.19 0.21L43.01 0.01L43.81 0.1L44.92 0.7L45.81 1.48L46.52 2.54L46.86 3.54L47.03 11.1L46.89 12.91L46.45 13.93L45.66 14.86L37.61 20.66L36.71 21.5L36.38 22L35.98 23.12L36.06 24.51L36.51 25.65L37.16 26.44L38.26 27.27L39.76 27.77L41.04 27.76L42.13 27.47L44.94 25.59L46.27 25.04L47.09 25.11L47.73 25.4L48.51 26.04L49.09 26.86L49.49 27.8L49.74 29.08L50.25 65.64L50.8 66.86L51.27 67.4L52.42 68.29L53.52 68.73L54.74 68.88L58.39 68.75L59.15 68.85L60.51 69.5L61.37 70.45L62.27 72.81L62.92 73.5L63.68 73.93L64.6 74.15L65.65 74.17L70.71 73.84L71.38 74.01L72.17 74.68L72.77 75.98L73.26 77.91L73.39 79.57L73.29 80.87L71.83 90.26L71.14 92.29L69.97 94.27L68.33 96.14L67.02 97.22L65.38 98.12L63.41 98.84L60.32 99.44L49.37 100L48.2 99.83L47.48 99.37L45.22 98.52L44.05 97.71L43.62 96.85L43.77 96L44.15 95.46L46.35 94.59L46.99 94.01L47.8 92.73L47.97 91.96L47.88 91.18L47.43 90.15L46.67 89.26L46.24 89.09L45.7 89.06L39.68 91.48L37.72 91.94L36.36 91.97L34.56 91.62L33.4 91.13L32.27 90.43L31.46 89.73L30.3 88.35L28.6 84.99L27.73 82.33L27.24 78.36L27.03 61.8Z",
+        "svg": "M27.06 61.81L26.58 17.35L26.76 16.69L27.02 16.38L27.44 16.2L31.74 16.01L32.4 15.75L33.32 15.03L33.86 14.2L34.02 13.54L33.79 9.51L33.96 7.83L34.55 6.02L35.34 4.61L36.63 3.18L38.01 2.19L42.41 0.13L43.25 0L43.84 0.1L44.34 0.3L45.39 1.02L46.14 1.87L46.66 2.82L46.89 3.54L46.98 4.55L47.06 11.1L47.2 12.34L47.53 13.19L48.09 13.75L49.23 14.45L49.54 15.14L50.14 67.32L50.23 68.09L50.66 68.79L50.94 68.95L51.56 69.01L58.42 68.75L59.18 68.85L60.54 69.5L61.11 70.05L61.6 70.92L62.3 72.81L62.95 73.5L63.71 73.93L64.62 74.15L65.67 74.17L70.73 73.84L71.41 74.01L72.2 74.68L72.8 75.98L73.29 77.91L73.42 79.57L73.32 80.87L71.85 90.26L71.17 92.29L69.99 94.27L68.36 96.14L67.05 97.22L65.41 98.12L63.44 98.84L60.35 99.44L49.4 100L48.23 99.83L47.9 99.47L47.77 99.13L47.68 98.48L48 91.96L47.73 90.65L47.06 89.59L46.7 89.26L46.27 89.09L45.73 89.06L39.71 91.48L37.75 91.94L36.39 91.97L34.59 91.62L33.43 91.13L32.3 90.43L31.49 89.73L30.32 88.35L28.63 84.99L27.76 82.33L27.27 78.36L27.07 62.47Z",
         "viewBox": "0 0 100 100",
         "source": "OpenStreetMap (ODbL)"
       }
